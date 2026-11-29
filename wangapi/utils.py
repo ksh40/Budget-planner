@@ -6,9 +6,9 @@ from .models import Bookmark
 PLACEHOLDER_SUFFIX = '@users.invalid'
 
 
-PLANNER_APPS = {'food', 'activities', 'eventful', 'punguza', 'students', 'recipes'}
+PLANNER_APPS = {'food', 'activities', 'eventful', 'punguza', 'students', 'recipes''thrift', 'december'}
 RECIPE_KIND = 'recipes.recipe'
-
+THRIFT_KIND = 'thrift.thriftitem'
 SOCIAL_FIELDS = (
     ('instagram', 'Instagram'),
     ('tiktok', 'TikTok'),
@@ -19,7 +19,7 @@ SOCIAL_FIELDS = (
 
 
 def get_model_for(kind):
-    """Turn 'food.item' into the model class, or None if it isn't allowed."""
+    
     try:
         app_label, model_name = kind.split('.')
         if app_label not in PLANNER_APPS:
@@ -30,10 +30,7 @@ def get_model_for(kind):
 
 
 def attach_bookmarks(user, results):
-    """Add 'saved' (this user saved it) and 'saves' (how many people did) to each result.
 
-    Every result needs 'kind' (obj._meta.label_lower) and 'pk' (obj.pk).
-    """
     by_kind = defaultdict(list)
     for r in results:
         by_kind[r['kind']].append(r['pk'])
@@ -62,17 +59,19 @@ def attach_bookmarks(user, results):
     return results
 
 
-def decorate_recipes(user, recipes):
-    """Set .saved and .saves on each Recipe so the recipe card can show its bookmark state."""
-    results = [{'kind': RECIPE_KIND, 'pk': r.pk} for r in recipes]
+def decorate_items(user, items, kind):
+    results = [{'kind': kind, 'pk': obj.pk} for obj in items]
     attach_bookmarks(user, results)
-    for recipe, res in zip(recipes, results):
-        recipe.saved, recipe.saves = res['saved'], res['saves']
-    return recipes
+    for obj, res in zip(items, results):
+        obj.saved, obj.saves = res['saved'], res['saves']
+    return items
+
+
+def decorate_recipes(user, recipes):
+    return decorate_items(user, recipes, RECIPE_KIND)
 
 
 def social_links(obj):
-    """(label, url) pairs for whichever social fields the post has. Only http(s) links count."""
     links = []
     for field, label in SOCIAL_FIELDS:
         url = getattr(obj, field, '') or ''
@@ -82,7 +81,7 @@ def social_links(obj):
 
 
 def card_data(obj):
-    """The few fields every post type shares, whatever its model calls them."""
+    
     return {
         'name': getattr(obj, 'name', None) or getattr(obj, 'title', '') or '',
         'place': getattr(obj, 'place', None) or getattr(obj, 'location', '') or '',
@@ -93,10 +92,7 @@ def card_data(obj):
 
 
 def saved_items(user):
-    """The user's saved posts, newest first. Bookmarks whose post was deleted are cleaned up.
 
-    Recipes are left out here: they show as full cards via saved_recipes().
-    """
     bookmarks = list(Bookmark.objects.filter(user=user).exclude(kind=RECIPE_KIND))
 
     ids_by_kind = defaultdict(list)
@@ -127,7 +123,7 @@ def saved_items(user):
 
 
 def saved_recipes(viewer, owner):
-    """Recipes the owner bookmarked (live ones only), newest bookmark first."""
+   
     from recipes.models import Recipe
 
     ids = list(
@@ -145,7 +141,7 @@ def saved_recipes(viewer, owner):
 
 
 def top_saved(limit=5):
-    """The most saved posts across every mode."""
+    
     rows = (
         Bookmark.objects.order_by()
         .values('kind', 'object_id')

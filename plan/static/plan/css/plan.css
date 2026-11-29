@@ -5,7 +5,7 @@
 }
 body{
     font-family:Arial, Helvetica, sans-serif;
-    background-image: url("/static/plan/images/sky1.jpg");
+    background-image: url("/static/plan/images/xmas.jpg");
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;
@@ -30,7 +30,8 @@ main{
 }
 
 h1{
-    font-family: 'Caveat', cursive;
+    /* font-family: 'Caveat', cursive; */
+    font-family: "Mountains of Christmas", serif;
     font-size: 3.75rem;
     font-weight: 600;
     margin-bottom: 0.5rem; 
@@ -44,6 +45,257 @@ h1{
     padding: 0 0.2em 0.1em;
     margin-right: -0.2em;
 }
+
+
+
+
+
+
+/*--------------------------------------XMAS MODE---------------------------------------------------------------*/
+.xmas-snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9998;
+
+    background-image:
+        radial-gradient(3px 3px at 40px 60px, white 99%, transparent),
+        radial-gradient(2px 2px at 120px 150px, white 99%, transparent),
+        radial-gradient(3px 3px at 200px 80px, white 99%, transparent),
+        radial-gradient(2px 2px at 300px 200px, white 99%, transparent);
+
+    background-size:
+        350px 350px,
+        250px 250px,
+        300px 300px,
+        400px 400px;
+
+    animation: xmas-snowfall 12s linear infinite;
+}
+
+@keyframes xmas-snowfall {
+    from {
+        background-position:
+            0 -350px,
+            0 -250px,
+            0 -300px,
+            0 -400px;
+    }
+
+    to {
+        background-position:
+            0 350px,
+            0 250px,
+            0 300px,
+            0 400px;
+    }
+}
+
+
+.xmas-right{
+    position: fixed;
+    right: 20px;
+    bottom: 2px;
+    z-index: 10002;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 9999;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    filter: drop-shadow(0 0 8px rgba(255,255,255,0.35));
+    animation: xmas-glow 3s ease-in-out infinite alternate;
+}
+
+.xmas-decorations::after {
+    content: "";
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 15px;
+    z-index: 9997;
+    pointer-events: none;
+
+    background:
+        radial-gradient(ellipse at 10% 100%, white 0%, transparent 65%),
+        radial-gradient(ellipse at 35% 110%, #f5fbff 0%, transparent 70%),
+        radial-gradient(ellipse at 65% 100%, white 0%, transparent 65%),
+        radial-gradient(ellipse at 90% 110%, #f5fbff 0%, transparent 70%);
+
+    background-color: transparent;
+    filter: drop-shadow(0 -3px 5px rgba(255,255,255,0.2));
+}
+
+.xmas-lights {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 38px;
+    z-index: 10000;
+    pointer-events: none;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding: 5px 12px 0;
+    box-sizing: border-box;
+    background:
+        linear-gradient(#222, #222)
+        top 3px left / 100% 2px no-repeat;
+}
+
+.xmas-bulb {
+    position: relative;
+    width: 8px;
+    height: 10px;
+    border-radius: 50% 50% 45% 45%;
+
+    animation: xmas-twinkle 1.5s ease-in-out infinite alternate;
+}
+
+
+.xmas-bulb:nth-child(4n + 1) {
+    background: #ff3030;
+    box-shadow: 0 0 8px 3px #ff303099;
+}
+
+.xmas-bulb:nth-child(4n + 2) {
+    background: #22e66b;
+    box-shadow: 0 0 8px 3px #22e66b99;
+}
+
+.xmas-bulb:nth-child(4n + 3) {
+    background: #ffa135;
+    box-shadow: 0 0 8px 3px #ffae3599;
+}
+
+.xmas-bulb:nth-child(4n) {
+    background: #ff8772;
+    box-shadow: 0 0 8px 3px #f8747499;
+}
+
+
+.xmas-bulb::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 4px;
+    width: 4px;
+    height: 3px;
+    background: #555;
+}
+
+.xmas-bulb:nth-child(odd) {
+    animation-delay: 0.5s;
+}
+
+
+.xmas-popup {
+    display: none;
+    position: fixed;
+    right: 95px;
+    bottom: 65px;
+    background: #165b35;
+    color: white;
+    padding: 14px 20px;
+    border: 2px solid #f5d76e;
+    border-radius: 16px;
+    text-align: center;
+    z-index: 10003;
+    width: max-content;
+    max-width: 260px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    animation: xmasBubble 0.3s ease;
+}
+.xmas-popup::after {
+    content: "";
+    position: absolute;
+    right: -8px;
+    bottom: 10px;
+    width: 14px;
+    height: 14px;
+    background: #165b35;
+    border-right: 2px solid #f5d76e;
+    border-bottom: 2px solid #f5d76e;
+    transform: rotate(-45deg);
+}
+
+.xmas-popup span {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+}
+.xmas-popup strong {
+    display: block;
+    font-family: 'Mountains of Christmas', cursive;
+    font-size: 20px;
+}
+
+.xmas-popup.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+@keyframes xmasBubble {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes xmas-twinkle {
+    from {
+        opacity: 0.65;
+        filter: brightness(0.8);
+    }
+
+    to {
+        opacity: 1;
+        filter: brightness(1.5);
+    }
+}
+
+@keyframes xmas-glow {
+    from {
+        filter: drop-shadow(0 0 3px rgba(255,255,255,0.2));
+    }
+
+    to {
+        filter: drop-shadow(0 0 12px rgba(255,255,255,0.6));
+    }
+}
+
+@media (max-width: 600px) {
+    .xmas-lights {
+        height: 30px;
+    }
+
+    .xmas-bulb {
+        width: 6px;
+        height: 8px;
+    }
+    .xmas-right{
+        font-size: 4.5rem;
+        right: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .xmas-bulb {
+        animation: none;
+    }
+}
+
+
+
+
+ /*--------------------------------------XMAS MODE---------------------------------------------------------------*/
+
+
+
 
 @keyframes gradientFlow {
     0% { background-position: 0% 50%; }
@@ -193,8 +445,8 @@ h1{
 
 .tulia .result-img-wrap {
     position: relative;
-    flex: 0 0 170px;
-    width: 170px;
+    flex: 0 0 240px;
+    width: 240px;
     min-height: 170px;
     margin: 0;
     overflow: hidden;
@@ -314,6 +566,62 @@ h1{
         min-height: 120px; 
     }
 }
+@media (max-width: 640px) {
+    .results.tulia {
+        grid-template-columns: 1fr;
+    }
+
+    .results.tulia .result-item {
+        flex-direction: column;
+    }
+
+    .results.tulia .result-item .result-img-wrap {
+        flex: none;
+        width: 100%;
+        height: 270px;
+        min-height: 270px;
+    }
+    .results.tulia .comrades-toggle {
+        width: 100%;
+        font-size: 0.9rem;
+    }
+    .results.tulia .split-text {
+        min-height: 0;
+        margin: 0.25rem 0 0;
+        font-size: 0.85rem;
+    }
+        .results.tulia .split-controls {
+        display: flex;
+        width: 100%;
+        box-sizing: border-box;
+        justify-content: space-between;
+        padding: 0.25rem;
+    }
+
+    .results.tulia .split-controls button {
+        width: 36px;
+        height: 25px;
+        font-size: 1.2rem;
+    }
+
+    .results.tulia .split-count {
+        flex: 1;
+        text-align: center;
+        font-size: 1.1rem;
+    }
+
+    .results.tulia .comrades {
+        margin-top: 0.35rem;
+    }
+
+    .results.tulia .result-body {
+        justify-content: flex-start;
+    }
+
+    .results.tulia .result-name {
+        white-space: normal;
+    }
+}
 
 .food { background-image: url("/static/plan/images/food.jpg"); }
 .activities { background-image: url("/static/plan/images/activities.jpg"); }
@@ -322,6 +630,8 @@ h1{
 .transport { background-image: url("/static/plan/images/transport.jpg"); }
 .punguza { background-image: url("/static/plan/images/punguza.jpg"); } 
 .students { background-image: url("/static/plan/images/sch.jpg"); }
+.thrift { background-image: url("/static/plan/images/thrift.jpg"); }
+.december { background-image: url("/static/plan/images/nye.jpg"); }
 
 .evently-link {
     margin-top: 2rem;
@@ -341,36 +651,196 @@ footer {
     color: #a7a5a5;
     background: rgba(0, 0, 0, 0.35);
 }
-.site-social { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.6rem; }
+.site-social { 
+    display: flex; 
+    justify-content: center; 
+    flex-wrap: wrap; 
+    gap: 0.5rem; 
+    margin-bottom: 0.6rem; 
+}
 .site-social a {
     padding: 0.25rem 0.8rem;
     border: 1px solid rgba(255, 255, 255, 0.35);
     border-radius: 999px;
-    color: #e0e0e0;
-    font-size: 0.8rem;
+    color: #ffaa8e;
+    font-size: 13px;
+    font-weight: 600;
     text-decoration: none;
 }
 .site-social a:hover { background: rgba(255, 255, 255, 0.15); color: #fff; }
 .site-social a:focus-visible { outline: 2px solid #b9d711; outline-offset: 2px; }
 
-.message {
-    background: #fdbf8d;
-    color: #333;
-    padding: 0.6rem 1rem;
-    border-radius: 8px;
-    margin-bottom: 1rem;
+.site-legal {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
 }
 
+.site-legal a {
+    color: #b7ea7d;
+    text-decoration: none;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 0.25rem 0.8rem;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.site-legal a:hover {
+    color: white;
+    text-decoration: none;
+}
+
+
+.privacy-container {
+    width: 100%;
+    max-width: 950px;
+    margin: 0 auto;
+    color: white;
+    text-align: left;
+}
+
+.privacy-back {
+    display: inline-block;
+    color: #b9d711;
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+}
+
+.privacy-back:hover {
+    color: white;
+}
+
+.privacy-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.privacy-header h1 {
+    font-family: "Caveat", cursive;
+    font-size: clamp(2.8rem, 6vw, 4rem);
+    margin-bottom: 0.5rem;
+}
+
+.privacy-subtitle {
+    color: #e0e0e0;
+    font-size: 0.95rem;
+}
+
+.privacy-updated {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.4rem 0.9rem;
+    background: rgba(99, 153, 34, 0.8);
+    border-radius: 999px;
+    font-size: 0.75rem;
+}
+
+.privacy-content {
+    background: rgba(255, 255, 255, 0.94);
+    color: #263238;
+    padding: 1.2rem;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.25);
+}
+
+.privacy-content section {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.privacy-content section:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.privacy-content h2 {
+    color: #638f24;
+    font-family: "Sanchez", serif;
+    font-size: 1.25rem;
+    margin-bottom: 0.8rem;
+}
+
+.privacy-content h3 {
+    color: #8a610e;
+    font-size: 1rem;
+    margin: 1rem 0 0.5rem;
+}
+
+.privacy-content p {
+    font-size: 0.92rem;
+    line-height: 1.75;
+    margin-bottom: 0.7rem;
+}
+
+.privacy-content ul {
+    padding-left: 1.5rem;
+    margin: 0.7rem 0;
+}
+
+.privacy-content li {
+    font-size: 0.9rem;
+    line-height: 1.8;
+}
+
+.privacy-contact a {
+    display: inline-block;
+    color: #638f24;
+    font-weight: 700;
+    text-decoration: none;
+    margin-top: 0.5rem;
+}
+
+.privacy-contact a:hover {
+    text-decoration: underline;
+}
+
+.privacy-brand {
+    font-family: "Caveat", cursive;
+    font-size: 2.5rem !important;
+    color: #af1717;
+    margin-top: 1rem;
+    text-align: right;
+}
+
+@media (max-width: 600px) {
+    .privacy-content {
+        padding: 1.2rem;
+    }
+
+    .privacy-content h2 {
+        font-size: 1.1rem;
+    }
+}
+
+
+.plan-messages {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 70;
+    width: min(360px, calc(100vw - 2rem));
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    pointer-events: none;
+}
 
 .plan-messages .message {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    margin-bottom: 0;
+    pointer-events: auto;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-.message-text {
-    flex: 1;
-    text-align: center;
+.plan-messages .message-text {
+    text-align: left;
 }
 
 .message-close {
@@ -544,7 +1014,7 @@ html {
     display: block;
     font-family: "Saira", sans-serif;
     font-weight: 1500;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     line-height: 1.1;
     color: #058b85;
     overflow-wrap: anywhere;
@@ -553,8 +1023,9 @@ html {
 
 .result-tag {
     display: inline-block;
-    margin-top: 0.3rem;
-    padding: 0.1rem 0.6rem;
+    margin-top: 0.2rem;
+    margin-bottom: 0.1rem;
+    padding: 0.3rem 0.6rem;
     border-radius: 999px;
     background: #0e0e0e;
     color: #00b3ef;
@@ -567,7 +1038,7 @@ html {
 
 .result-date {
     display: block;
-    font-size: 0.8rem;
+    font-size: 0.9rem;
     font-weight: 500;
     background: #ff0077;
     color: #0e0e0e;
@@ -594,7 +1065,7 @@ html {
     font-size: 0.8rem;
     line-height: 1.3;
     color: #3B6D11;
-    font-weight: 500;
+    font-weight: 700;
 }
 
 .social-links {
@@ -652,18 +1123,18 @@ html {
 }
 .discount-badge {
     align-self: flex-start;
-    padding: 0.1rem 0.6rem;
+    padding: 0.1rem 0.7rem;
     border-radius: 999px;
     background: #e8342a;
     color: #fff;
-    font-size: 0.75rem;
+    font-size: 0.9rem;
     font-weight: 700;
 }
 .result-was { margin-left: 0.4rem; color: #6b7280; font-size: 0.85rem; }
-.result-save { font-size: 0.8rem; color: #3B6D11; font-weight: 600; }
+.result-save { font-size: 0.8rem; color: #000f53; font-weight: 600; }
 
 .discount-note { 
-    font-size: 0.85rem; 
+    font-size: 0.95rem; 
     color: #000000; 
     font-style: italic; 
     background: #cb6205;  
@@ -699,7 +1170,7 @@ html {
     }
 }
 
-@media (max-width: 450px) {
+@media (max-width: 600px) {
     .results {
         grid-template-columns: 1fr;
     }
@@ -738,11 +1209,11 @@ html {
 .show-all-btn {
     display: inline-block;
     margin-top: 0.75rem;
-    padding: 0.45rem 2.5rem;
+    padding: 0.65rem 2.5rem;
     border: 1px solid rgba(255, 255, 255, 0.7);
     border-radius: 999px;
     color: #fff;
-    background-color: #516015;
+    background-color: #208a53;
     font-size: 0.85rem; 
     flex-wrap: wrap; 
     align-items: center;

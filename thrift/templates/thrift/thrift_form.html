@@ -1,0 +1,42 @@
+{% extends 'plan/base.html' %}
+{% load static %}
+{% block title %}{% if item %}Edit thrift{% else %}Post ur thrift{% endif %} | UkoNaNgapi?{% endblock %}
+{% block body_class %}post-thrift{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">
+<style>body.post-thrift { background-image: url("{% static 'plan/images/clo.jpg' %}"); }</style>{% endblock %}
+{% block content %}
+<a href="{% if item %}{% url 'wangapi_profile' %}{% else %}{% url 'thrift:list' %}{% endif %}" class="back-btn">← Back</a>
+<div class="container rc-page">
+    <h1 class="rc-heading">{% if item %}Edit thrift{% else %}Post ur thrift{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data" class="rc-form">
+        {% csrf_token %}
+        <p>Posting as {{ request.user.username }}</p>
+        {% for e in form.non_field_errors %}<p class="wn-error">{{ e }}</p>{% endfor %}
+        {% for field in form %}
+            <div class="rc-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                {% for e in field.errors %}<p class="wn-error">{{ e }}</p>{% endfor %}
+            </div>
+        {% endfor %}
+        {% if item and photos %}
+            <fieldset class="rc-field">
+                <legend>Current photos</legend>
+                <div class="rc-photos">
+                    {% for p in photos %}
+                        <label class="rc-photo"><img src="{{ p.image.url }}" alt="Photo {{ forloop.counter }}"><span><input type="checkbox" name="remove_photo" value="{{ p.pk }}"> Remove</span></label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        {% endif %}
+        <div class="rc-field">
+            <label for="rc-photos">{% if item %}Add photos{% else %}Photos{% endif %}</label>
+            <input id="rc-photos" type="file" name="photos" accept="image/*" multiple>
+            <small>1 to 4 photos in total, each under 3 MB. The first one is the cover.</small>
+            {% for e in photo_errors %}<p class="wn-error">{{ e }}</p>{% endfor %}
+        </div>
+        <button type="submit" class="rc-btn">{% if item %}Save changes{% else %}Post thrift{% endif %}</button>
+                <small>{% if item %}Changes go live straight away.{% else %}Your thrift goes live straight away. Other users can report posts that break the rules.{% endif %}</small>
+</div>
+{% endblock %}

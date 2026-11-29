@@ -12,6 +12,7 @@ class Item(models.Model):
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
     place = models.CharField(max_length=150)
     area = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
     instagram = models.URLField(blank=True)
     twitter = models.URLField(blank=True)
     tiktok = models.URLField(blank=True)

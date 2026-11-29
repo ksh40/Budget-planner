@@ -1,0 +1,93 @@
+.th-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.th-card {
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 15px;
+    overflow: hidden;
+    color: #1a1f36;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.th-pic {
+    position: relative;
+    background: #e9dfd2;
+    height: 280px;
+    flex: none;
+}
+
+.th-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.75rem 1rem;
+    min-width: 0;
+}
+
+.th-content .result-name {
+    font-size: 1.1rem;
+}
+
+.th-price {
+    font-weight: 700;
+}
+
+.th-size {
+    font-size: 0.85rem;
+}
+
+.th-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+}
+
+.th-tag {
+    background: #1a1f36;
+    color: #fff;
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+}
+
+.th-gender {
+    background: #fbd9b8;
+    color: #1a1f36;
+}
+
+.th-desc {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    margin: 4px 0 0;
+}
+.th-link {
+    align-self: flex-start;
+    background: #1a1f36;
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: 4px;
+}
+
+.th-link:hover {
+    background: #343a63;
+}
+@media (max-width: 900px) {
+    .th-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+    .th-grid { grid-template-columns: minmax(0, 1fr); }
+    .th-pic { height: 300px; }
+}

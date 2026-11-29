@@ -23,6 +23,7 @@ def food_home_view(request):
                         'name': item.name, 
                         'price': item.price,
                         'place': item.place, 
+                        'description': item.description,
                         'image': item.image,
                         'instagram':item.instagram,
                         'twitter':item.twitter,
@@ -36,6 +37,7 @@ def food_home_view(request):
                         'type': 'bundle', 
                         'name': bundle.title, 
                         'price': bundle.price,
+                        'description': bundle.description,
                         'place': '', 
                         'image': bundle.image,
                         'change': amount - bundle.price})

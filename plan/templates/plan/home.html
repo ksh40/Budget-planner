@@ -22,7 +22,7 @@
      <p class="mode-prompt">Which mood are you in for?</p>
     <div class="buttons">
         <button class="mode food" type="button" data-url="{% url 'food_home' %}">
-            <span class="content">Food And Drinks</span>
+            <span class="content">Food & Drinks</span>
         </button>
 
         <button class="mode activities" type="button" data-url="{% url 'activities_home' %}">
@@ -45,10 +45,18 @@
             <span class="content">Recipes</span>
         </button>
 
+        <button class="mode thrift" type="button" data-url="{% url 'thrift:list' %}">
+            <span class="content">Thrifting & Others</span>
+        </button>
+
         <button class="mode transport" type="button" disabled>
             <span class="content">Transport</span>
             <span class = "soon">Coming soon</span>
         </button> 
+        
+        <button class="mode december" type="button" data-url="{% url 'december_home' %}">
+            <span class="content">December To Remember</span>
+        </button>
         
     </div>
 </div>

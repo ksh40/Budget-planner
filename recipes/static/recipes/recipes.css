@@ -345,18 +345,34 @@
     justify-content: center;
     gap: 16px;
     flex-wrap: wrap;
-    margin: 16px 0;
+    margin: 2px 0;
+}
+
+.rc-viewrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+}
+
+.rc-viewrow .show-all-btn {
+    margin: 0;
 }
 
 
 .rc-chips {
     display: flex;
     flex-wrap: nowrap;
-    margin: 0;
+    width: fit-content;
+    max-width: 100%;
+    margin: 24px auto 16px;
     border: 1px solid #fff;
     border-radius: 6px;
     overflow: hidden;
 }
+
 
 .rc-chip {
     background: #fff;
@@ -365,6 +381,8 @@
     border-radius: 0;
     text-decoration: none;
     font-weight: 600;
+    flex: 1 1 auto;
+    text-align: center;
 }
 .rc-chip + .rc-chip {
     border-left: 1px solid #1a1f36;

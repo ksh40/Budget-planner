@@ -1,0 +1,42 @@
+<article class="th-card" id="post-thrift.thriftitem-{{ item.pk }}">
+    <div class="rc-pic th-pic">
+        {% with photos=item.photos.all %}
+            {% if photos %}
+                <div class="rc-scroll" tabindex="0" role="group" aria-label="Photos of {{ item.name }}">
+                    {% for p in photos %}<img src="{{ p.image.url }}" alt="{{ item.name }}{% if not forloop.first %}, photo {{ forloop.counter }}{% endif %}" loading="lazy">{% endfor %}
+                </div>
+                {% if photos|length > 1 %}
+                    <div class="rc-dots">{% for p in photos %}<button type="button" class="rc-dot{% if forloop.first %} on{% endif %}" aria-label="Show photo {{ forloop.counter }}"></button>{% endfor %}</div>
+                {% endif %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    <div class="th-content">
+        <strong class="result-name">{{ item.name }}</strong>
+        <a class="rc-chef" href="{% url 'wangapi_user' item.seller.user.username %}">by {{ item.seller.name }}</a>
+        <span class="th-price">KSH {{ item.price }}</span>
+        {% if show_change %}<span class="change">KSH {{ item.change|floatformat:2 }} left over</span>{% endif %}
+        {% if item.size %}<span class="th-size">Size: {{ item.size }}</span>{% endif %}
+        <div class="th-tags">
+            <span class="th-tag">{{ item.get_category_display }}</span>
+            {% if item.gender %}<span class="th-tag th-gender">{{ item.get_gender_display }}</span>{% endif %}
+        </div>
+        {% if item.description %}<p class="th-desc">{{ item.description|linebreaksbr }}</p>{% endif %}
+        {% if item.link %}
+            <a class="th-link" href="{{ item.link }}" target="_blank" rel="noopener noreferrer nofollow ugc">View on {{ item.link_label }}</a>
+        {% endif %}
+        {% if show_status and item.status != 'approved' %}
+            <p class="rc-status">{{ item.get_status_display }}{% if item.moderator_note %}: {{ item.moderator_note }}{% endif %}</p>
+        {% endif %}
+        {% if not show_status and item.seller.user_id != request.user.id %}
+            <a class="rc-report" href="{% url 'thrift:report' item.pk %}">Report</a>
+        {% endif %}
+        {% if show_status %}
+            <p class="rc-owner"><a href="{% url 'thrift:edit' item.pk %}">Edit</a> <a href="{% url 'thrift:delete' item.pk %}">Delete</a></p>
+        {% endif %}
+    </div>
+
+    {% if item.status == 'approved' %}
+        {% include 'wangapi/bookmark_button.html' with kind='thrift.thriftitem' pk=item.pk saved=item.saved count=item.saves share_mode='thrift' share_type='item' %}
+    {% endif %}
+</article>

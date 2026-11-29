@@ -12,6 +12,11 @@ def punguza_home_view(request):
                 'name': p.name, 
                 'price': p.price, 
                 'place': p.place,
+                'description': p.description,
+                'instagram': p.instagram,
+                'twitter': p.twitter,
+                'tiktok': p.tiktok,
+                'website': p.website,
                 'image': p.image, 
                 'change': amount - p.price} for p in punguza]
     results.sort(key=lambda r: r['price'] if show_all else r['change'])

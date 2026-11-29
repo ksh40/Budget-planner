@@ -4,6 +4,7 @@
 {% block body_class %}profile-page{% endblock %}
 {% block extra_head %}
 <link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">
+<link rel="stylesheet" href="{% static 'thrift/thrift.css' %}">
 <style>body.profile-page { background-image: url("{% static 'plan/images/tow.jpg' %}"); }</style>
 {% endblock %}
 {% block content %}
@@ -59,6 +60,10 @@
                 <button type="button" class="rc-tab" role="tab" id="tab-recipes" aria-controls="panel-recipes"
                         aria-selected="{% if default_tab == 'recipes' %}true{% else %}false{% endif %}"
                         tabindex="{% if default_tab == 'recipes' %}0{% else %}-1{% endif %}">Recipes</button>
+                {% if is_owner or my_thrift %}
+                    <button type="button" class="rc-tab" role="tab" id="tab-thrift" aria-controls="panel-thrift"
+                            aria-selected="false" tabindex="-1">Thrift</button>
+                {% endif %}
                 {% if show_bookmarks %}
                     <button type="button" class="rc-tab" role="tab" id="tab-saved" aria-controls="panel-saved"
                             aria-selected="{% if default_tab == 'saved' %}true{% else %}false{% endif %}"
@@ -97,6 +102,27 @@
                 <p class="wn-empty">No recipes yet.</p>
             {% endif %}
         </div>
+        
+        {% if is_owner or my_thrift %}
+            <div id="panel-thrift" role="tabpanel" aria-labelledby="tab-thrift" hidden>
+                {% if is_owner %}
+                    {% if chef_ok %}
+                        <a class="rc-btn" href="{% url 'thrift:create' %}">Post ur thrift</a>
+                    {% else %}
+                        <a class="rc-btn" href="{% url 'recipes:apply' %}?for=thrift">{% if chef %}View status{% else %}Post ur thrift{% endif %}</a>
+                    {% endif %}
+                {% endif %}
+                {% if my_thrift %}
+                    <div class="th-grid">
+                        {% for item in my_thrift %}
+                            {% include 'thrift/_card.html' with show_status=is_owner %}
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="wn-empty">No thrift posted yet.</p>
+                {% endif %}
+            </div>
+        {% endif %}
 
         {% if show_bookmarks %}
             <div id="panel-saved" role="tabpanel" aria-labelledby="tab-saved"{% if default_tab != 'saved' %} hidden{% endif %}>

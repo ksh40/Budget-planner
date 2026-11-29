@@ -41,6 +41,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Joti+One&family=Tektur:wght@400..900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@400;700&display=swap" rel="stylesheet">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-977C2D1BZ2"></script>
     <script>
@@ -58,23 +59,32 @@
     {% if messages %}
         <div class="plan-messages">
             {% for message in messages %}
-                <div class="message {{ message.tags }}" role="status">
-                    <span class="message-text">{{ message }}</span>
-                    <button type="button" class="message-close" aria-label="Dismiss message">×</button>
-                </div>
+                {% if 'admin' not in message.tags %}
+                    <div class="message {{ message.tags }}" role="status">
+                        <span class="message-text">{{ message }}</span>
+                        <button type="button" class="message-close" aria-label="Dismiss message">×</button>
+                    </div>
+                {% endif %}
             {% endfor %}
         </div>
     {% endif %}
     {% block content %}{% endblock %}
     </main>
+
     <footer class="site-footer">
     <nav class="site-social" aria-label="Contact and social media">
         <a href="https://www.instagram.com/ukonangapi/" target="_blank" rel="noopener noreferrer">Instagram</a>
         <a href="https://www.tiktok.com/@ukonangapi" target="_blank" rel="noopener noreferrer">TikTok</a>
         <a href="https://x.com/JeUkoNaNgapi" target="_blank" rel="noopener noreferrer">Twitter</a>
         <a href="mailto:ads@ukonangapi.lol">Contact Email</a>
+        <nav class="site-legal" aria-label="Legal information">
+            <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+        </nav>
     </nav>
-        <p style="padding-top: 5px;">© 2026 UkoNaNgapi? — What You Can Get With Your Budget In Nairobi.</p>
+    <!-- <nav class="site-legal" aria-label="Legal information">
+        <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+    </nav> -->
+        <p style="padding-top: 10px;">© 2026 UkoNaNgapi? — What You Can Get With Your Budget In Nairobi.</p>
     </footer>
 
     {% if not user.is_authenticated and request.resolver_match.url_name != 'wangapi_register' and request.resolver_match.url_name != 'wangapi_login' and request.resolver_match.url_name != 'wangapi_forgot' %}
@@ -108,6 +118,7 @@
             <button type="button" class="signup-popup-skip" id="hint-later">Remind me later</button>
         </div>
     </div>
+
     <script>
     (function () {
         var box = document.getElementById('hint-popup');
@@ -123,5 +134,67 @@
 
     {% block scripts %}{% endblock %}
     <script src="{% static 'wangapi/wangapi.js' %}" defer></script>
+
+    <div class="xmas-decorations">
+        <div class="xmas-right" id="xmas-tree" role="button"
+            tabindex="0" aria-label="Show Christmas message">
+            🎄
+        </div>
+        <div class="xmas-snow" aria-hidden="true"></div>
+    </div>
+
+    <div id="xmas-popup" class="xmas-popup" role="status" aria-live="polite">
+        <strong>Merry Christmas! 🎅🎄</strong>
+        <span>Check out the new modes especially the December mode, tutakusort this festive szn</span>
+    </div>
+
+    <div class="xmas-lights" aria-hidden="true">
+        {% for i in "123456789012345678901234" %}
+            <span class="xmas-bulb"></span>
+        {% endfor %}
+    </div>
+
+    <script>
+    (function () {
+        const tree = document.getElementById("xmas-tree");
+        const popup = document.getElementById("xmas-popup");
+
+        console.log("Christmas script loaded");
+        console.log("Tree:", tree);
+        console.log("Popup:", popup);
+
+        if (!tree || !popup) {
+            console.error("Christmas elements are missing!");
+            return;
+        }
+
+        tree.addEventListener("click", function () {
+            console.log("Christmas tree clicked!");
+
+            popup.style.display = "block";
+            popup.style.visibility = "visible";
+            popup.style.opacity = "1";
+            popup.style.transform = "translateY(0) scale(1)";
+
+            clearTimeout(window.xmasPopupTimer);
+
+            window.xmasPopupTimer = setTimeout(function () {
+                popup.style.opacity = "0";
+                popup.style.transform = "translateY(10px) scale(0.9)";
+
+                setTimeout(function () {
+                    popup.style.display = "none";
+                }, 300);
+            }, 3000);
+        });
+
+        tree.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                tree.click();
+            }
+        });
+    })();
+    </script>
 </body>
 </html>

@@ -17,14 +17,16 @@ from eventful.models import Eventful
 from events.models import Event
 from notifications.services import notify, notify_welcome
 from recipes.models import ChefProfile, Recipe, Status
-
+from thrift.models import ThriftItem
 from django.db import transaction
 
 from .forms import ForgotResetForm, PictureForm, RegisterForm, SecurityForm, UsernameForm
 from .models import Bookmark
 from .utils import (
     PLACEHOLDER_SUFFIX,
+    THRIFT_KIND,
     decorate_recipes,
+    decorate_items,
     get_model_for,
     saved_items,
     saved_recipes,
@@ -81,6 +83,17 @@ def _profile_context(request, owner, profile, form, username_form):
             qs = qs.live()
         my_recipes = decorate_recipes(request.user, list(qs))
 
+    my_thrift = []
+    if chef:
+        tqs = (
+            ThriftItem.objects.filter(seller=chef)
+            .select_related('seller__user')
+            .prefetch_related('photos')
+        )
+        if not is_owner:
+            tqs = tqs.live()
+        my_thrift = decorate_items(request.user, list(tqs), THRIFT_KIND)
+
     show_bookmarks = is_owner or profile.bookmarks_public
     items, saved = [], []
     if show_bookmarks:
@@ -95,6 +108,7 @@ def _profile_context(request, owner, profile, form, username_form):
         'chef_ok': chef_ok,
         'chef_links': chef.social_links if chef and (chef_ok or is_owner) else [],
         'my_recipes': my_recipes,
+        'my_thrift': my_thrift,
         'show_bookmarks': show_bookmarks,
         'items': items,
         'saved_recipes': saved,
@@ -108,7 +122,6 @@ def _profile_context(request, owner, profile, form, username_form):
 def profile_view(request):
     profile, _ = Profile.objects.get_or_create(user=request.user)
     form = PictureForm(instance=profile)
-    # A separate copy, so a rejected rename doesn't change the name shown in the navbar.
     username_form = UsernameForm(instance=User.objects.get(pk=request.user.pk))
 
     if request.method == 'POST':
@@ -139,7 +152,6 @@ def profile_view(request):
 
 
 def public_profile_view(request, username):
-    """Public page for a verified cook. Anyone else's page is a 404."""
     owner = User.objects.filter(username__iexact=username).first()
     if owner is None:
         raise Http404
@@ -172,7 +184,6 @@ def toggle_view(request):
         Bookmark.objects.filter(user=request.user, kind=kind, object_id=pk).delete()
         saved = False
     else:
-        # Recipes can only be saved once they are live.
         manager = model.objects
         queryset = manager.live() if hasattr(manager, 'live') else manager.all()
         if not queryset.filter(pk=pk).exists():

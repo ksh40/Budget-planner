@@ -1,14 +1,12 @@
 {% extends 'plan/base.html' %}
 {% load static %}
-{% block title %}Show off your cooking skills | UkoNaNgapi?{% endblock %}
-{% block body_class %}apply{% endblock %}
+{% block title %}{% if purpose == 'thrift' %}Sell your thrift{% else %}Show off your cooking skills{% endif %} | UkoNaNgapi?{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">
-<style>body.apply { background-image: url("{% static 'plan/images/kit.jpg' %}"); }</style>
 {% endblock %}
 {% block content %}
-<a href="{% url 'recipes:list' %}" class="back-btn">← Recipes</a>
+<a href="{% if purpose == 'thrift' %}{% url 'thrift:list' %}{% else %}{% url 'recipes:list' %}{% endif %}" class="back-btn">← {% if purpose == 'thrift' %}Thrift{% else %}Recipes{% endif %}</a>
 <div class="container rc-page">
-    <h1 class="rc-heading">Show off your cooking skills</h1>
+    <h1 class="rc-heading">{% if purpose == 'thrift' %}Sell your thrift{% else %}Show off your cooking skills{% endif %}</h1>
     {% if chef.status == 'pending' %}
         <p class="rc-notice">Pending review. We will notify you once you are approved. You can update your links below.</p>
     {% elif chef.status == 'rejected' %}

@@ -101,6 +101,8 @@ def recipe_list(request):
 
 @login_required(login_url="wangapi_login")
 def apply(request):
+
+    purpose = "thrift" if request.GET.get("for") == "thrift" else "recipes"
     chef = ChefProfile.objects.filter(user=request.user).first()
     if chef and chef.is_approved:
         return redirect("recipes:create")
@@ -115,15 +117,15 @@ def apply(request):
         obj.save()
         notify(
             request.user,
-            "We got your links. You will get a notification once you are approved.",
+           
             kind=Notification.Kind.VERIFICATION,
         )
         notify_staff(
-            f"New cook application from {request.user.username}.",
+            f"New cook/seller application from {request.user.username}.",
             reverse("admin:recipes_chefprofile_change", args=[obj.pk]),
         )
-        return redirect("recipes:list")
-    return render(request, "recipes/apply.html", {"form": form, "chef": chef})
+        return redirect("thrift:list" if purpose == "thrift" else "recipes:list")
+    return render(request, "recipes/apply.html", {"form": form, "chef": chef, "purpose": purpose})
 
 
 @login_required(login_url="wangapi_login")

@@ -79,7 +79,7 @@ class ChefProfile(models.Model):
         self.save()
         notify(
             self.user,
-            "Your cooking profile was approved. You can now post recipes.",
+            "Your profile was approved. You are free to post recipes or thrifts.",
             url=reverse("recipes:create"),
             kind=Notification.Kind.VERIFICATION,
         )
@@ -89,7 +89,7 @@ class ChefProfile(models.Model):
         self.moderator_note = note
         self.reviewed_at = timezone.now()
         self.save()
-        text = "Your cooking profile was not approved."
+        text = "Your profile was not approved."
         if note:
             text += f" {note}"
         notify(self.user, text, kind=Notification.Kind.VERIFICATION)

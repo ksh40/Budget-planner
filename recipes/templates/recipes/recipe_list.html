@@ -17,18 +17,13 @@
                 min="0" placeholder="Uko na?" value="{% if not show_all %}{% if amount %}{{ amount|floatformat:'2u' }}{% endif %}{% endif %}">
                 {% if meal %}<input type="hidden" name="meal" value="{{ meal }}">{% endif %}
                 {% if skill %}<input type="hidden" name="skill" value="{{ skill }}">{% endif %}
-                <button type="submit" class="rc-btn">Go</button>
+                <button type="submit" class="rc-btn">EDIT & GO</button>
             </div>
         </form>
         <a class="rc-btn" style="background: #ca4503;" href="{{ post_url }}">Unajiona mpishi? Post your recipes</a>
     </div>
-    <a href="{{ show_all_url }}" class="show-all-btn">View All Recipes Without Any Filters</a>
-
-    <div class="rc-filterrow">
-        <nav class="rc-chips" aria-label="Meal type">
-            {% for link in meal_links %}<a class="rc-chip" href="{{ link.url }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.label }}</a>{% endfor %}
-        </nav>
-
+    <div class="rc-viewrow">
+        <a href="{{ show_all_url }}" class="show-all-btn">View All Recipes Without Any Filters</a>
         <form method="get" class="rc-skillfilter">
             {% for key, value in filter_hidden %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
             <label for="skill" class="rc-label">Skill level:</label>
@@ -40,6 +35,13 @@
             </select>
             <noscript><button type="submit" class="rc-btn">Filter</button></noscript>
         </form>
+    </div>
+    <div class="rc-filterrow">
+        <nav class="rc-chips" aria-label="Meal type">
+            {% for link in meal_links %}<a class="rc-chip" href="{{ link.url }}"{% if link.active %} aria-current="true"{% endif %}>{{ link.label }}</a>{% endfor %}
+        </nav>
+
+
     </div>
     
 

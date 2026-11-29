@@ -7,6 +7,8 @@ from eventful.models import Eventful
 from punguza.models import Punguza
 from students.models import Students
 from recipes.models import Recipe
+from thrift.models import ThriftItem
+from december.models import DecemberPost
 
 def share_post_view(request, mode, post_type, pk):
     if mode == 'food' and post_type == 'item':
@@ -51,6 +53,18 @@ def share_post_view(request, mode, post_type, pk):
         place = ''
         image = post.image
 
+    elif mode == 'thrift' and post_type == 'item':
+        post = get_object_or_404(ThriftItem.objects.live(), pk=pk)
+        title = post.name
+        place = ''
+        image = post.image
+
+    elif mode == 'december' and post_type == 'post':
+        post = get_object_or_404(DecemberPost, pk=pk)
+        title = post.name
+        place = post.location
+        image = post.image
+
     else:
         from django.http import Http404
         raise Http404('Post not found')
@@ -58,6 +72,9 @@ def share_post_view(request, mode, post_type, pk):
     description = f'{title} — KSh {post.price}'
     if place:
         description += f' at {place}'
+
+    if mode == 'thrift':
+        description = f'{title} — KSh {post.price}, thrifted by {post.seller.name}'
 
     if mode == 'recipes':
         description = f'{title} — KSh {post.price} (estimated), a recipe by {post.chef.name}'
@@ -78,10 +95,12 @@ def share_post_view(request, mode, post_type, pk):
         'punguza': '/punguza/',
         'students': '/students/',
         'recipes': '/recipes/',
+        'thrift': '/thrift/',
+        'december': '/december/',
     }[mode]
 
 
-    extra = f'&focus={post.pk}' if mode == 'recipes' else ''
+    extra = f'&focus={post.pk}' if mode in ('recipes', 'thrift') else ''
     destination_url = (
         request.build_absolute_uri(destination)
         + f'?all=1{extra}#post-{post._meta.label_lower}-{post.pk}'

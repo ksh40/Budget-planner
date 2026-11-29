@@ -12,3 +12,6 @@ def home_view(request):
     }
         
     return render (request, 'plan/home.html', context)
+
+def privacy_policy(request):
+    return render(request, 'plan/privacy_policy.html')

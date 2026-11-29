@@ -22,7 +22,7 @@ https://ukonangapi.lol/static/plan/images/uknpunguza.jpg
         <label for="amount">Budget: KSH</label>
         <input type="number" id="amount" name="amount" step="0.01" min="0"
                placeholder="Uko na?" value="{% if amount %}{{ amount|floatformat:'2u' }}{% endif %}">
-        <button type="submit">Go</button>
+        <button type="submit">EDIT & GO</button>
     </form>
     <a href="?all=1&amount={{ amount|floatformat:'2u' }}" class="show-all-btn">View All Products Without Budgeting</a>
     
@@ -36,10 +36,19 @@ https://ukonangapi.lol/static/plan/images/uknpunguza.jpg
                     </div>
                      <div class="result-body  has-bm">
                         <div class="result-content">
-                            <span class="result-name" title="{{ r.name }}">{{ r.name }}</span>
-                            <span class="result-place">{{ r.place }}</span>
+                            <strong>
+                                <span class="result-name" title="{{ r.name }}">{{ r.name }}</span>
+                                <span class="result-place">{{ r.place }}</span>
+                                {% if r.description %}<span class="result-description">{{ r.description }}</span>{% endif %}
+                            </strong>
                             <span class="result-price">KSH {{ r.price|floatformat:2 }}</span>
                             {% if not show_all %}<span class="change">KSH {{ r.change|floatformat:2 }} left over</span>{% endif %}
+                            <div class="social-links">
+                                {% if r.instagram %}<a href="{{ r.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
+                                {% if r.twitter %}<a href="{{ r.twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>{% endif %}
+                                {% if r.tiktok %}<a href="{{ r.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
+                                {% if r.website %}<a href="{{ r.website }}" target="_blank" rel="noopener noreferrer">Website</a>{% endif %}
+                            </div>
 
                             <div class="split" data-price="{{ r.price|unlocalize }}">
                                 <div class="split-controls">

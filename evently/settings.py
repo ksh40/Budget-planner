@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     'wangapi',
     'notifications',
     'recipes',
+    'thrift',
+    'december',
     
 ]   
 
@@ -57,6 +59,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'notifications.middleware.TagAdminMessagesMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',   
 ]
 

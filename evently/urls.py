@@ -8,6 +8,7 @@ from core.views import home_view as evently_home_view
 from django.contrib.sitemaps.views import sitemap
 from .sitemaps import StaticViewSitemap
 from wangapi.share_views import share_post_view
+from plan import views as plan_views
 
 
 urlpatterns = [
@@ -28,8 +29,10 @@ urlpatterns = [
     path('students/', include('students.urls')),
     path('wangapi/', include('wangapi.urls')),
     path('notifications/', include('notifications.urls')),
+    path('privacy/', plan_views.privacy_policy, name='privacy_policy'),
     path('recipes/', include('recipes.urls')),
-
+    path('thrift/', include('thrift.urls')),
+    path('december/', include('december.urls')),
 
     path(
     "sitemap.xml",

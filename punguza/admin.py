@@ -8,7 +8,8 @@ class PunguzaResource(resources.ModelResource):
     class Meta:
         model = Punguza
         import_id_fields = ('name', 'place')
-        fields = ('name', 'price', 'place', 'area', 'image')
+        fields = ('name', 'price', 'place', 'area','description',
+            'instagram', 'twitter', 'tiktok', 'website', 'image')
         skip_unchanged = True
         report_skipped = True
 

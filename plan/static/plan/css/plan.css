@@ -354,7 +354,7 @@ h1{
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    color: #f2eff3;
+    color: #ffffff;
     font-weight: 800;
     font-size: 1.1rem;
     cursor: pointer;
@@ -814,8 +814,40 @@ footer {
     .privacy-content h2 {
         font-size: 1.1rem;
     }
+    
+    .floating-website-btn {
+        left: 10px;
+        bottom: 15px;
+        padding: 10px 13px;
+        font-size: 12px;
+    }
+}
+.float{
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 18px;
+    background: #b55206ac;
+    color: white;
+    border: 0.5px solid #ff6e6e;
+    border-radius: 30px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
 }
 
+.float:hover {
+    background: #217849;
+    color: white;
+    border: 2px solid #fa1515;
+}
+
+.float i {
+    font-size: 17px;
+}
 
 .plan-messages {
     position: fixed;

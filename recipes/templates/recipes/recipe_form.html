@@ -1,10 +1,7 @@
 {% extends 'plan/base.html' %}
 {% load static %}
 {% block title %}{% if recipe %}Edit recipe{% else %}Post a recipe{% endif %} | UkoNaNgapi?{% endblock %}
-{% block body_class %}post-recipes{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">
-<style>body.post-recipes { background-image: url("{% static 'plan/images/kit.jpg' %}"); }</style>
-{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">{% endblock %}
 {% block content %}
 <a href="{% if recipe %}{% url 'wangapi_profile' %}{% else %}{% url 'recipes:list' %}{% endif %}" class="back-btn">← Back</a>
 <div class="container rc-page">

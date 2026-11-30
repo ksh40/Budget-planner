@@ -1,5 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 
 from .models import MAX_PHOTOS, ChefProfile, Recipe, RecipeReport
 
@@ -43,6 +44,11 @@ class ChefApplicationForm(forms.ModelForm):
             "latest_post_url": forms.URLInput(attrs={"placeholder": "Paste a link"}),
         }
 
+def clean_display_name(self):
+        name = " ".join(self.cleaned_data["display_name"].split())
+        if name:
+            check_name_free(name, self.instance)
+        return name
 
 class RecipeForm(forms.ModelForm):
     class Meta:
@@ -65,8 +71,31 @@ class RecipeForm(forms.ModelForm):
             "price": forms.NumberInput(attrs={"min": 0, "inputmode": "numeric", "placeholder": "250"}),
         }
 
+def check_name_free(name, chef):
+    
+    taken = ChefProfile.objects.filter(display_name__iexact=name)
+    if chef.pk:
+        taken = taken.exclude(pk=chef.pk)
+    if taken.exists():
+        raise ValidationError("That name is already taken. Jaribu ingine.")
+
+
+class DisplayNameForm(forms.ModelForm):
+    class Meta:
+        model = ChefProfile
+        fields = ["display_name"]
+        labels = {"display_name": "Name shown on your posts"}
+
+    def clean_display_name(self):
+        name = " ".join(self.cleaned_data["display_name"].split())
+        if name:
+            check_name_free(name, self.instance)
+        return name
+
+    
 class RecipeReportForm(forms.ModelForm):
     class Meta:
         model = RecipeReport
         fields = ["reason", "details"]
         labels = {"details": "Anything else we should know? (optional)"}
+

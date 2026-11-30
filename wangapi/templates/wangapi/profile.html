@@ -39,7 +39,9 @@
                             {% for error in username_form.username.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
                         </form>
                     </details>
-
+                    {% if chef %}
+                        <a class="wn-btn" href="{% url 'recipes:change_name' %}">Change Alias/posting name</a>
+                    {% endif %}
                     <a class="wn-btn" href="{% url 'wangapi_security' %}">Account security</a>
                 </div>
             {% endif %}

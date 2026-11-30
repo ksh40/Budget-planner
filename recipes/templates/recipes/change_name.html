@@ -1,0 +1,12 @@
+{% extends 'plan/base.html' %}
+{% block content %}
+<a href="{% url 'wangapi_profile' %}" class="back-btn">← Profile</a>
+<div class="container">
+  <h1>Posting name</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="rc-btn">Save</button>
+  </form>
+</div>
+{% endblock %}

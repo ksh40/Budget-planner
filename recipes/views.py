@@ -14,7 +14,7 @@ from notifications.services import notify, notify_staff
 from plan.utils import get_budget
 from wangapi.utils import decorate_recipes
 
-from .forms import ChefApplicationForm, RecipeForm, RecipeReportForm, check_photos
+from .forms import ChefApplicationForm, RecipeForm, RecipeReportForm, DisplayNameForm, check_photos
 from .models import ChefProfile, Recipe, RecipePhoto,RecipeReport, Status
 from django.urls import reverse
 
@@ -117,11 +117,11 @@ def apply(request):
         obj.save()
         notify(
             request.user,
-           
+            "Your application was received. We will review it and let you know.",
             kind=Notification.Kind.VERIFICATION,
         )
         notify_staff(
-            f"New cook/seller application from {request.user.username}.",
+            f"New {'thrift seller' if purpose == 'thrift' else 'cook'} application from {request.user.username}.",
             reverse("admin:recipes_chefprofile_change", args=[obj.pk]),
         )
         return redirect("thrift:list" if purpose == "thrift" else "recipes:list")
@@ -251,3 +251,13 @@ def recipe_report(request, pk):
         )
         return redirect("recipes:list")
     return render(request, "recipes/report.html", {"form": form, "recipe": recipe})
+
+@login_required(login_url="wangapi_login")
+def change_name(request):
+    chef = get_object_or_404(ChefProfile, user=request.user)
+    form = DisplayNameForm(request.POST or None, instance=chef)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        notify(request.user, "Your posting name was updated.")
+        return redirect("wangapi_profile")
+    return render(request, "recipes/change_name.html", {"form": form})

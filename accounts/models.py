@@ -2,6 +2,9 @@ from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, Permis
 from django.db import models
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
+from django.core.files.storage import storages
+from django.db import models
+from django.contrib.auth.models import AbstractUser
 import re
 from datetime import timedelta
 
@@ -11,6 +14,9 @@ from django.utils import timezone
 
 def verification_storage():
     return FileSystemStorage(location=settings.MEDIA_ROOT)
+
+def private_storage():
+    return storages["private"]
 
 class UserManager(BaseUserManager):
     def create_user(self, email, password=None, **extra_fields):
@@ -44,7 +50,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     date_joined = models.DateTimeField(auto_now_add=True)
 
     # Organiser verification
-    verification_document = models.FileField(upload_to='verification_docs/',storage=verification_storage, blank=True, null=True)
+    verification_document = models.FileField(upload_to="verification_docs/",storage= private_storage,blank=True, null=True,)
     verification_document_hash = models.CharField(max_length=64, blank=True)
     is_verified = models.BooleanField(default=False)
     verification_status = models.CharField(
@@ -83,6 +89,8 @@ HINT_LOCK_MINUTES = 30
 def _norm(answer):
     """'  My  Dog ' and 'my dog' count as the same answer."""
     return re.sub(r'\s+', ' ', answer or '').strip().lower()
+
+
 
 
 class Profile(models.Model):

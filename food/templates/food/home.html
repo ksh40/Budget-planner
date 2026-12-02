@@ -9,21 +9,76 @@ https://ukonangapi.lol/static/plan/images/uknfood.jpg
 {% endblock %}
 {% block og_url %}https://ukonangapi.lol/food/{% endblock %}
 {% block title %}Foods And Drinks | UkoNaNgapi?{% endblock %}
+{% block extra_head %}
+<style>
+.food-tabs{display:inline-flex;background:#fff;border-radius:8px;overflow:hidden;margin:10px 0 18px}
+.food-tabs a{padding:8px 18px;color:#111;font-weight:600;text-decoration:none;border-right:1px solid #ddd}
+.food-tabs a:last-child{border-right:0}
+.food-tabs a.active{background:#ff3b3b;color:#fff}
+.chef-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chef-tag{background:#fff;color:#111;border-radius:999px;padding:4px 12px;font-size:.9rem;text-decoration:none}
+</style>
+{% endblock %}
 {% block content %}
 
 <div class="container">
     <a href="{% url 'homeplan' %}" class="back-btn">← Back to home</a>
     <h1>Food and Drinks</h1>
-    <p></p>
+
+
+
     <form method="get" class="budget-form">
+        <input type="hidden" name="type" value="{{ tab }}">
         <label for="amount">Budget: KSH</label>
         <input type="number" id="amount" name="amount" step="0.01" min="0"
         placeholder="Uko na?" value="{% if not show_all %}{% if amount %}{{ amount|floatformat:'2u' }}{% endif %}{% endif %}">
            <button type="submit">EDIT & GO</button>
-    </form>
-    <a href="?all=1&amount={{ amount|floatformat:'2u' }}" class="show-all-btn">View All Products Without Budgeting</a>
-    
-    {% if results %}
+    </form>    
+    <nav class="food-tabs" aria-label="Food sections">
+        <a href="?type=eat{% if show_all %}&all=1{% endif %}{% if amount %}&amount={{ amount|floatformat:'2u' }}{% endif %}" class="{% if tab == 'eat' %}active{% endif %}">Something to eat</a>
+        <a href="?type=chef{% if show_all %}&all=1{% endif %}{% if amount %}&amount={{ amount|floatformat:'2u' }}{% endif %}" class="{% if tab == 'chef' %}active{% endif %}">Private chef</a>
+    </nav>
+    <a href="?all=1&amount={{ amount|floatformat:'2u' }}{% if tab == 'chef' %}&type=chef{% endif %}" class="show-all-btn">View All Everything Without Budgeting</a>
+
+    {% if tab == 'chef' %}
+        {% if chefs %}
+            <ul class="results">
+                {% for c in chefs %}
+                    <li id="chef-{{ c.pk }}" class="result-item">
+                        {% if c.image %}
+                        <div class="result-img-wrap">
+                            <img src="{{ c.image.url }}" alt="{{ c.name }}" class="result-img">
+                        </div>
+                        {% endif %}
+                        <div class="result-body">
+                            <div class="result-content">
+                                <strong class="result-name">{{ c.name }}
+                                {% if c.location %}<span class="result-place">{{ c.location }}</span>{% endif %}
+                                {% if c.description %}<span class="result-description">{{ c.description }}</span>{% endif %}
+                                </strong>
+                                <span class="result-price">{{ c.price_display }}</span>
+                                {% if c.phone %}
+                                    <div class="chef-tags">
+                                        <a class="chef-tag" href="tel:{{ c.phone_link }}">📞 {{ c.phone }}</a>
+                                    </div>
+                                {% endif %}
+                                <div class="social-links">
+                                    {% if c.instagram %}<a href="{{ c.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
+                                    {% if c.twitter %}<a href="{{ c.twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>{% endif %}
+                                    {% if c.tiktok %}<a href="{{ c.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
+                                    {% if c.website %}<a href="{{ c.website }}" target="_blank" rel="noopener noreferrer">Web</a>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p style="margin-top: 25px;margin-bottom: 25px;
+            color: rgb(232, 4, 4);background: #0d012f;
+            font-weight: 400;font-size: 1.4rem;">No private chefs within your budget AS OF NOW.</p>
+        {% endif %}
+    {% elif results %}
         <ul class="results">
             {% for r in results %}
                 <li id="post-{{ r.kind }}-{{ r.pk }}" class="result-item">

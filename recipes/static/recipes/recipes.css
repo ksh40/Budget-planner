@@ -274,10 +274,11 @@
 }
 
 .rc-report {
-    font-size: 0.85rem;
+    font-size: 0.9rem;
+    align-self: flex-end;
     background: #e18080;
     border-radius: 999px;
-    padding: 6px 10px;
+    padding: 8px 12px;
     text-decoration: none;
     margin-right: 0;
 }

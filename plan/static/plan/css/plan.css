@@ -633,16 +633,7 @@ h1{
 .thrift { background-image: url("/static/plan/images/thrift.jpg"); }
 .december { background-image: url("/static/plan/images/nye.jpg"); }
 
-.evently-link {
-    margin-top: 2rem;
-    font-size: 0.85rem;
-    color: #d0d0d0;
-}
 
-.evently-link a {
-    color: #fff;
-    text-decoration: underline;
-}
 
 footer {
     text-align: center;
@@ -932,7 +923,41 @@ html {
     background: rgba(255, 255, 255, 0.3);
 }
 
-
+.food-tabs{
+    display:inline-flex;
+    background:#fff;
+    border-radius:8px;
+    overflow:hidden;
+    margin:10px 0 18px
+}
+.food-tabs a{
+    padding:8px 18px;
+    color:#111;
+    font-weight:600;
+    text-decoration:none;
+    border-right:1px solid #ddd
+}
+.food-tabs a:last-child{
+    border-right:0
+}
+.food-tabs a.active{
+    background:#ff3b3b;
+    color:#fff
+}
+.chef-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:8px
+}
+.chef-tag{
+    background:#fff;
+    color:#111;
+    border-radius:999px;
+    padding:4px 12px;
+    font-size:.9rem;
+    text-decoration:none
+}
 
 .container {
     max-width: 1000px;

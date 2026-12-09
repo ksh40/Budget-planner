@@ -1,4 +1,5 @@
 {% extends 'plan/base.html' %}
+{% load recovery_email %}
 {% block title %}Registration | UkoNaNgapi?{% endblock %}
 {% block content %}
 <a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
@@ -13,6 +14,12 @@
                autocapitalize="none" maxlength="30" required autofocus value="{{ form.username.value|default:'' }}">
         {% for error in form.username.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
 
+        <label for="id_email">Email</label>
+        <input type="email" name="email" id="id_email" autocomplete="email" autocapitalize="none"
+               maxlength="254" required value="{{ form.email.value|default:'' }}">
+        <p class="wn-hint">Incase you forget your password, an email will be sent then you  reset your password</p>
+        {% for error in form.email.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+
         <label for="id_password">Password</label>
         <div class="wn-pass">
             <input type="password" name="password" id="id_password" autocomplete="new-password" required>
@@ -21,17 +28,16 @@
                 <svg class="wn-eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
             </button>
         </div>
-        <p class="wn-hint">At least 8 characters. There's no email, so keep in mind.</p>
+        <p class="wn-hint">At least 8 characters.</p>
         {% for error in form.password.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
                 <label for="id_hint_question">Your hint (a question only you can answer)</label>
         <input type="text" name="hint_question" id="id_hint_question" maxlength="120" required
                placeholder="e.g. What was my first school called?" value="{{ form.hint_question.value|default:'' }}">
         {% for error in form.hint_question.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
-
         <label for="id_hint_answer">Answer to your hint</label>
         <input type="text" name="hint_answer" id="id_hint_answer" maxlength="100" minlength="2" required
                autocomplete="off" autocapitalize="none" value="{{ form.hint_answer.value|default:'' }}">
-        <p class="wn-hint">If you forget your password, the hint will grant you access to reset it. Pick something only you know.</p>
+        <p class="wn-hint">If you forget your password or cannot access your email, hint will grant you access to reset your password.</p>
         {% for error in form.hint_answer.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
         
         <details class="wn-policy">
@@ -40,9 +46,10 @@
                 <p>UkoNaNgapi? reserve the right to adjust the policy at any given moment of which you and the rest of the users will promptly 
                     updated. If you want to keep up to date with the latest changes either follow our social media(accessible at the bottom
                     of the page) or visit the site frequently.</p>
-                <p>The user data we may collect is your IP address and your data profile, with regards to your online behaviour. We collect 
-                    such data to better understand your interests, customization of the site according to your online behaviour and to improve
-                    our services </p>
+                <p>The user data we may collect is your IP address and your data profile such as your email addres, with regards to your 
+                    online behaviour. We collect such data to better understand your interests, customization of the site according to your 
+                    online behaviour and to improve our services. The email address you give us will private, never shown to other users, 
+                    and only used to confirm it is really you and to reset your password.</p>
                 <p>UkoNaNgapi is committed to securing your data and keeping it confidential. We have tried our best to prevent data theft,
                     unauthorised access and disclosure by implementing the latest tech, data hashing and encryption which will help us 
                     safeguard all the info we collect online.</p>
@@ -60,11 +67,15 @@
             <span>I have read and agreed to the privacy policy</span>
         </label>
         {% for error in form.agree.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+        <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
 
+        {% if captcha_error %}<p class="wn-error">{{ captcha_error }}</p>{% endif %}
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit" class="wn-submit">Create account</button>
     </form>
+    {% google_button %}
     <p class="wn-alt">Already have one? <a href="{% url 'wangapi_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Sign in</a></p>
 </div>
 {% endblock %}

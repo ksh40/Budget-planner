@@ -1,0 +1,167 @@
+{% extends 'plan/base.html' %}
+
+{% block title %}Purpink Gifts | UkoNaNgapi?{% endblock %}
+{% block og_title %}Purpink Gifts | UkoNaNgapi?{% endblock %}
+{% block og_description %}Discover gifts from Purpink within your budget.{% endblock %}
+{% block og_image %}https://ukonangapi.lol/static/plan/images/purpink.jpg{% endblock %}
+{% block twitter_image %}https://ukonangapi.lol/static/plan/images/purpink.jpg{% endblock %}
+{% block og_url %}https://ukonangapi.lol/gifts/{% endblock %}
+
+{% block content %}
+
+<a href="{% url 'homeplan' %}" class="back-btn">← Back To Home</a>
+
+<div class="container">
+
+    <h1>Purpink Gifts</h1>
+    <p></p>
+
+    <form method="get" class="filter-form">
+        <div class="budget-form">
+            <label for="amount" class="rc-label">Budget: KSH</label>
+            <input type="number" id="amount" name="amount" step="0.01" min="0" inputmode="decimal" placeholder="Uko na?"
+                value="{% if not show_all and amount %}{{ amount|floatformat:'2u' }}{% endif %}">
+            <button type="submit">EDIT & GO</button>
+        </div>
+    </form>
+    <a href="?all=1" class="show-all-btn">View All Gifts WITHOUT BUDGETING</a>
+    {% if products %}
+        <ul class="results gifts-results">
+            {% for p in products %}
+                <li class="result-item">
+                    <div class="result-img-wrap">
+                        {% if p.image_url %}
+                            <img src="{{ p.image_url }}" alt="{{ p.image_alt|default:p.title }}"
+                                class="result-img" loading="lazy">
+                        {% else %}
+                            <div style="width:100%;min-height:140px;display:flex;align-items:center;
+                                        justify-content:center;font-size:3rem;">🎁</div>
+                        {% endif %}
+                    </div>
+                    <div class="result-body has-bm">
+                        <div class="result-content">
+                            <strong class="result-name">{{ p.title|truncatechars:60 }}</strong>
+                            <span class="result-price">{% if p.currency == "KES" %}KSH{% else %}{{ p.currency }}{% endif %} {{ p.price|floatformat:2 }}</span>
+                            {% if not show_all and amount %}<span class="change">KSH {{ p.change|floatformat:2 }} left over</span>{% endif %}
+                            {% if not p.available %}<span class="result-tag">Sold out</span>{% endif %}
+                            <div class="tickets"><a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">
+                                    ORDER/VIEW FULL INFO OF GIFT</a>
+                            </div>
+                        </div>
+                        <div class="bm-bar">
+                            <button type="button" class="bm-btn{% if p.saved %} is-saved{% endif %}"
+                                    data-gift-id="{{ p.id }}"
+                                    aria-pressed="{% if p.saved %}true{% else %}false{% endif %}">
+                                <span class="bm-label">{% if p.saved %}Nimekumark{% else %}Hmmmmmmmm🤔{% endif %}</span>
+                                <span class="bm-count"{% if not p.saves %} hidden{% endif %}>{{ p.saves }}</span>
+                            </button>
+
+                            <button type="button" class="sh-btn" aria-label="Share this gift"
+                                    data-url="{{ p.url }}">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="18" cy="5" r="3"/>
+                                    <circle cx="6" cy="12" r="3"/>
+                                    <circle cx="18" cy="19" r="3"/>
+                                    <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/>
+                                    <line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>
+                                </svg>
+                                <span class="copy-message"></span>
+                            </button>
+                        </div>
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p style="margin-top: 25px; margin-bottom: 25px;
+        color: rgb(232, 4, 4); background: #0d012f;
+        font-weight: 400; font-size: 1.4rem;">
+                Unfortunately no gifts are within your budget AS OF NOW.</p>
+    {% endif %}
+    {% if not show_all and amount %}
+        <footer style="font-size: 1rem; font-weight: 300;">
+            <p>Budget: KSH {{ amount|floatformat:2 }}</p>
+            <p>SCROLL BACK UP TO EDIT BUDGET</p>
+        </footer>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var BOOKMARK_URL = "{% url 'gifts:bookmark' %}";
+    var LOGIN_URL = "{% url 'wangapi_login' %}?next={{ request.get_full_path|urlencode }}";
+    var CSRF = "{{ csrf_token }}";
+    var AUTHED = "{{ request.user.is_authenticated|yesno:'true,false' }}" === "true";
+
+    
+    document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-gift-id]");
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!AUTHED) { window.location.href = LOGIN_URL; return; }
+        if (btn.dataset.busy) return;
+
+        var removing = btn.hasAttribute("data-gift-remove");  
+        var wasSaved = btn.classList.contains("is-saved");
+        var label = btn.querySelector(".bm-label");
+        var countEl = btn.querySelector(".bm-count");
+        var prevCount = countEl ? (parseInt(countEl.textContent, 10) || 0) : 0;
+
+        function paint(saved, count) {
+            btn.classList.toggle("is-saved", saved);
+            btn.setAttribute("aria-pressed", saved ? "true" : "false");
+            if (label) label.textContent = saved ? "Nimekumark" : "Hmmmmmmmm🤔";
+            if (countEl) { countEl.textContent = count; countEl.hidden = !count; }
+        }
+
+        
+        if (!removing) paint(!wasSaved, Math.max(0, prevCount + (wasSaved ? -1 : 1)));
+        btn.dataset.busy = "1";
+
+        var params = { product_id: btn.dataset.giftId };
+        if (removing) params.mode = "remove";
+
+        fetch(BOOKMARK_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "X-CSRFToken": CSRF,
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams(params)
+        })
+        .then(function (r) {
+            if (r.status === 401) { window.location.href = LOGIN_URL; return null; }
+            if (!r.ok) throw new Error("bookmark failed");
+            return r.json();
+        })
+        .then(function (data) {
+            if (!data) return;
+            if (removing) {
+                var card = btn.closest(".wn-card");
+                if (card) card.remove();
+                var list = document.getElementById("wn-saved");
+                if (list && !list.querySelector(".wn-card")) list.hidden = true;
+                var empty = document.getElementById("wn-empty");
+                if (empty && (!list || list.hidden) &&
+                    !document.querySelector("#panel-saved .wn-saved-recipes")) {
+                    empty.hidden = false;
+                }
+                return;
+            }
+            paint(data.saved, data.count);   
+        })
+        .catch(function () {
+            if (!removing) paint(wasSaved, prevCount);   
+        })
+        .finally(function () { delete btn.dataset.busy; });
+    }, true);
+})();
+</script>
+{% endblock %}

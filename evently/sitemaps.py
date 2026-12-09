@@ -16,6 +16,7 @@ class StaticViewSitemap(Sitemap):
             "students_home",
             "recipes:list",
             "thrift:list",
+            "gifts:list",
         ]
 
     def location(self, item):

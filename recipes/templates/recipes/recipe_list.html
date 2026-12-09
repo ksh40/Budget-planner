@@ -1,9 +1,12 @@
 {% extends 'plan/base.html' %}
 {% load static %}
+{% block title %}Recipes | UkoNaNgapi?{% endblock %}
 {% block og_title %}Recipes | UkoNaNgapi?{% endblock %}
 {% block og_description %}Cook something within your budget. Recipes with estimated costs from Nairobi home cooks.{% endblock %}
+{% block og_image %}https://ukonangapi.lol/static/plan/images/uknrecipes.png{% endblock %}
+{% block twitter_image %}https://ukonangapi.lol/static/plan/images/uknrecipes.png{% endblock %}
 {% block og_url %}https://www.ukonangapi.lol/recipes/{% endblock %}
-{% block title %}Recipes | UkoNaNgapi?{% endblock %}
+
 {% block extra_head %}<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">{% endblock %}
 {% block content %}
 <a href="{% url 'homeplan' %}" class="back-btn">← Home</a>

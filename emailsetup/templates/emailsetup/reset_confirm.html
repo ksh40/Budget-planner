@@ -1,0 +1,29 @@
+{% extends 'plan/base.html' %}
+{% block title %}Choose a new password | UkoNaNgapi?{% endblock %}
+{% block extra_head %}{% include "emailsetup/_styles.html" %}{% endblock %}
+{% block content %}
+
+<a href="{% url 'wangapi_login' %}" class="back-btn">← Sign in</a>
+
+<div class="container">
+    <h1>New password</h1>
+    <div class="re-card">
+        {% if invalid %}
+            <p class="re-status wait">This reset link is invalid or has expired.</p>
+            <a class="re-btn" href="{% url 'emailsetup:reset_request' %}">Ask for a new link</a>
+        {% else %}
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <label for="id_new_password1">New password</label>
+                {% include 'wangapi/_password_input.html' with name='new_password1' id='id_new_password1' autocomplete='new-password' required=True %}
+                {{ form.new_password1.errors }}
+                <label for="id_new_password2">Repeat new password</label>
+                {% include 'wangapi/_password_input.html' with name='new_password2' id='id_new_password2' autocomplete='new-password' required=True %}
+                {{ form.new_password2.errors }}
+                <button type="submit" class="re-btn">Save new password</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

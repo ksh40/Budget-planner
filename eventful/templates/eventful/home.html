@@ -1,14 +1,10 @@
 {% extends 'plan/base.html' %}
-{% block og_title %}Events | UkoNaNgapi?{% endblock %}
-{% block og_description %}
-Discover events within your budget around Nairobi.
-{% endblock %}
-
-{% block og_image %}
-https://ukonangapi.lol/static/plan/images/uknevent.jpg
-{% endblock %}
-{% block og_url %}https://ukonangapi.lol/eventful/{% endblock %}
 {% block title %}Events | UkoNaNgapi?{% endblock %}
+{% block og_title %}Events | UkoNaNgapi?{% endblock %}
+{% block og_description %}Discover events within your budget around Nairobi.{% endblock %}
+{% block og_image %}https://ukonangapi.lol/static/plan/images/uknevent.jpg{% endblock %}
+{% block twitter_image %}https://ukonangapi.lol/static/plan/images/uknevent.jpg{% endblock %}
+{% block og_url %}https://ukonangapi.lol/eventful/{% endblock %}
 {% block content %}
 
 <a href="{% url 'homeplan' %}" class="back-btn">← Back To Home</a>
@@ -25,7 +21,7 @@ https://ukonangapi.lol/static/plan/images/uknevent.jpg
         </div>
 
         <div class="when-row">
-            <label for="when" class="when-label">When</label>
+            <label for="when" class="when-label">WHEN</label>
             <select name="when" id="when" onchange="this.form.date.value=''; this.form.submit()">
                 {% for value, label in when_choices %}
                     <option value="{{ value }}"{% if value == when %} selected{% endif %}>{{ label }}</option>

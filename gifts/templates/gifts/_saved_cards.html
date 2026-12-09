@@ -1,0 +1,46 @@
+{# Usage: {% include "gifts/_saved_cards.html" with products=saved_gifts %} #}
+<ul class="results gifts-results">
+    {% for p in products %}
+        <li class="result-item">
+            <div class="result-img-wrap">
+                {% if p.image_url %}
+                    <img src="{{ p.image_url }}" alt="{{ p.image_alt|default:p.title }}"
+                         class="result-img" loading="lazy">
+                {% else %}
+                    <div style="width:100%;min-height:140px;display:flex;align-items:center;
+                                justify-content:center;font-size:3rem;">🎁</div>
+                {% endif %}
+            </div>
+            <div class="result-body has-bm">
+                <div class="result-content">
+                    <strong class="result-name">{{ p.title|truncatechars:60 }}</strong>
+                    <span class="result-price">{% if p.currency == "KES" %}KSH{% else %}{{ p.currency }}{% endif %} {{ p.price|floatformat:2 }}</span>
+                    {% if not p.available %}<span class="result-tag">Sold out</span>{% endif %}
+                    <div class="tickets">
+                        <a href="{{ p.url }}" target="_blank" rel="noopener noreferrer">
+                            ORDER/VIEW FULL INFO OF THE GIFT ON PURPINK</a>
+                    </div>
+                </div>
+                <div class="bm-bar">
+                    <button type="button" class="bm-btn{% if p.saved %} is-saved{% endif %}"
+                            data-gift-id="{{ p.id }}"
+                            aria-pressed="{% if p.saved %}true{% else %}false{% endif %}">
+                        <span class="bm-label">{% if p.saved %}Nimekumark{% else %}Hmmmmmmmm🤔{% endif %}</span>
+                        <span class="bm-count"{% if not p.saves %} hidden{% endif %}>{{ p.saves }}</span>
+                    </button>
+                    <button type="button" class="sh-btn" aria-label="Share this gift" data-url="{{ p.url }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                             stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/>
+                            <circle cx="18" cy="19" r="3"/>
+                            <line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/>
+                            <line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>
+                        </svg>
+                        <span class="copy-message"></span>
+                    </button>
+                </div>
+            </div>
+        </li>
+    {% endfor %}
+</ul>

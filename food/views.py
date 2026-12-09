@@ -2,7 +2,7 @@ from django.db.models import F, Q
 from django.shortcuts import render
 from .models import Item, Bundle, PrivateChef
 from plan.utils import get_budget
-from wangapi.utils import attach_bookmarks
+from wangapi.utils import attach_bookmarks, decorate_objects
 
 
 def food_home_view(request):
@@ -19,6 +19,7 @@ def food_home_view(request):
         else:
             chefs = chefs.none()
         chefs = chefs.order_by(F('price_min').asc(nulls_last=True), 'name')
+        chefs = decorate_objects(request.user, chefs)
         return render(request, 'food/home.html', {
             'amount': amount, 'show_all': show_all, 'tab': tab, 'chefs': chefs,
         })

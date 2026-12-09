@@ -1,0 +1,85 @@
+<style>
+  .re-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    width: 100%;
+    max-width: 420px;          
+    margin: 1.25rem auto;
+    padding: 1.25rem;
+    border-radius: 12px;
+    background: rgba(248, 175, 111, 0.93);
+    color: #284c22;
+    text-align: left;
+  }
+
+  .re-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .re-card label {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .re-card input[type=email],
+  .re-card input[type=password],
+  .re-card input[type=text] {
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    font: inherit;
+    font-size: 1rem;
+  }
+  .re-card input:focus {
+    outline: 2px solid #e0a000;   
+    outline-offset: 0;
+  }
+
+  .re-btn {
+    display: block;
+    width: 100%;
+    margin-top: 0.6rem;
+    padding: 0.65rem;
+    border: 0;
+    border-radius: 999px;
+    background: #639922;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .re-btn:hover { background: #4f7f1a; }
+
+  .re-status { padding: .5rem .8rem; border-radius: 10px; margin-bottom: .3rem; }
+  .re-status.ok   { background: #e6f4d7; color: #2d5a0b; }
+  .re-status.wait { background: #fff2cc; color: #7a5a00; }
+
+  .re-help { font-size: .9rem; line-height: 1.5; color: #284c22; }
+  .re-card .errorlist { 
+    list-style: none; 
+    padding: 0; 
+    margin: .2rem 0 0; 
+    color: #8a1c14; 
+    font-size: .85rem; 
+    font-weight: 600; 
+  }
+  .re-link { color: #1f4a18; font-weight: 600; text-decoration: underline; }
+  .re-card .wn-pass input { padding-right: 2.8rem; }
+
+  .re-small { 
+    font-size: .9rem; 
+    line-height: 1.5; 
+    text-align: center; 
+    color: #e0e0e0; 
+    max-width: 420px; 
+    margin: 0 auto 1rem; 
+    }
+</style>

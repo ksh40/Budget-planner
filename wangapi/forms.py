@@ -6,12 +6,14 @@ from django.contrib.auth import password_validation
 from accounts.models import Profile, User
 
 from .utils import PLACEHOLDER_SUFFIX
+from emailsetup.services import email_taken, is_placeholder_email, normalise_email
 
 USERNAME_RE = re.compile(r'^[A-Za-z0-9_.]{3,30}$')
 
 
 class RegisterForm(forms.Form):
     username = forms.CharField(max_length=30)
+    email = forms.EmailField(max_length=254)
     password = forms.CharField(widget=forms.PasswordInput)
     hint_question = forms.CharField(max_length=120)
     hint_answer = forms.CharField(max_length=100, min_length=2)
@@ -28,6 +30,15 @@ class RegisterForm(forms.Form):
             raise forms.ValidationError('That username is taken. Try another.')
         return username
 
+    def clean_email(self):
+        email = normalise_email(self.cleaned_data['email'])
+        if is_placeholder_email(email):
+            raise forms.ValidationError('Enter a real email address.')
+        if email_taken(email):
+            raise forms.ValidationError('That email is already used by an account. ' \
+            'Either log into that account or use another email.')
+        return email
+    
     def clean(self):
         cleaned = super().clean()
         username = cleaned.get('username')
@@ -71,6 +82,8 @@ class SecurityForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.user = user
         self.profile, _ = Profile.objects.get_or_create(user=user)
+        if not user.has_usable_password():
+            del self.fields["current_password"]
 
     def clean_current_password(self):
         password = self.cleaned_data['current_password']
@@ -99,7 +112,7 @@ class SecurityForm(forms.Form):
                 self.add_error('hint_answer', 'Fill in both the hint and its answer.')
             elif answer.lower() in {new.lower(), self.user.username.lower()} - {''}:
                 self.add_error('hint_answer', "The answer can't be your password or username.")
-        elif not self.profile.has_hint:
+        elif not self.profile.has_hint and not self.profile.email_verified:
             self.add_error('hint_question', 'Add a hint so you can reset your password if you forget it.')
         elif not new:
             raise forms.ValidationError('Nothing to change. Enter a new password or a new hint.')

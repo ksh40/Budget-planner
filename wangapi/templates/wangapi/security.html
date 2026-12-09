@@ -1,18 +1,27 @@
 {% extends 'plan/base.html' %}
+{% load recovery_email %}
 {% block title %}Account security | UkoNaNgapi?{% endblock %}
 {% block content %}
 <a href="{% url 'wangapi_profile' %}" class="back-btn">← Profile</a>
 
 <div class="container wn-auth">
     <h1>Account security</h1>
-    <p class="wn-lead">Set a hint so you can reset your password if you forget it. You can change your password here too.</p>
+    <p class="wn-lead">Either enter your email or set a hint so you can reset your password incase you forget it. 
+        You can change your password here too.</p>
+    {% recovery_email_box %}
+    <hr>
+    <h2 style="font-size: 1.8rem; margin-top: 50px;">Hints</h2>
     <form method="post" class="wn-form">
         {% csrf_token %}
         {% for error in form.non_field_errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
 
+        {% if needs_current %}
         <label for="id_current_password">Current password</label>
         {% include 'wangapi/_password_input.html' with name='current_password' id='id_current_password' autocomplete='current-password' required=True %}
         {% for error in form.current_password.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+        {% else %}
+        <p class="wn-hint">You signed in with Google, so you don't have a password yet. Set one below if you also want to sign in with your username.</p>
+        {% endif %}
 
         <label for="id_new_password">New password (set new or set current password)</label>
         {% include 'wangapi/_password_input.html' with name='new_password' id='id_new_password' autocomplete='new-password' %}

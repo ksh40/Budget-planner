@@ -1,14 +1,14 @@
 {% extends 'plan/base.html' %}
+{% load static %}
+{% block title %}Student Offers | UkoNaNgapi?{% endblock %}
 {% block og_title %}Student Offers | UkoNaNgapi?{% endblock %}
 {% block og_description %}
 Discover student offers within your budget around Nairobi.
 {% endblock %}
-
-{% block og_image %}
-https://ukonangapi.lol/static/plan/images/uknstudents.jpg
-{% endblock %}
+{% block og_image %}https://ukonangapi.lol/static/plan/images/uknstudents.jpg{% endblock %}
+{% block twitter_image %}https://ukonangapi.lol/static/plan/images/uknstudents.jpg{% endblock %}
 {% block og_url %}https://ukonangapi.lol/students/{% endblock %}
-{% block title %}Student Offers | UkoNaNgapi?{% endblock %}
+
 {% block content %}
 
 <a href="{% url 'homeplan' %}" class="back-btn">← Back To Home</a>

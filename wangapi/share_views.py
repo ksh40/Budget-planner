@@ -1,10 +1,9 @@
-
 from django.shortcuts import render, get_object_or_404
 
-from food.models import Item, Bundle
+from food.models import Item, Bundle, PrivateChef
 from activities.models import Activity
 from eventful.models import Eventful
-from punguza.models import Punguza
+from punguza.models import Punguza, Joint
 from students.models import Students
 from recipes.models import Recipe
 from thrift.models import ThriftItem
@@ -23,6 +22,12 @@ def share_post_view(request, mode, post_type, pk):
         place = ''
         image = post.image
 
+    elif mode == 'food' and post_type == 'chef':
+        post = get_object_or_404(PrivateChef, pk=pk)
+        title = post.name
+        place = post.location
+        image = post.image
+
     elif mode == 'activities' and post_type == 'activity':
         post = get_object_or_404(Activity, pk=pk)
         title = post.name
@@ -39,6 +44,12 @@ def share_post_view(request, mode, post_type, pk):
         post = get_object_or_404(Punguza, pk=pk)
         title = post.name
         place = post.place
+        image = post.image
+
+    elif mode == 'punguza' and post_type == 'joint':
+        post = get_object_or_404(Joint, pk=pk)
+        title = post.name
+        place = post.location
         image = post.image
 
     elif mode == 'students' and post_type == 'students':
@@ -78,6 +89,7 @@ def share_post_view(request, mode, post_type, pk):
 
     if mode == 'recipes':
         description = f'{title} — KSh {post.price} (estimated), a recipe by {post.chef.name}'
+
     image_url = (
         request.build_absolute_uri(image.url)
         if image
@@ -100,7 +112,15 @@ def share_post_view(request, mode, post_type, pk):
     }[mode]
 
 
-    extra = f'&focus={post.pk}' if mode in ('recipes', 'thrift') else ''
+    extra = ''
+    if mode in ('recipes', 'thrift'):
+        extra = f'&focus={post.pk}'
+    elif mode == 'punguza' and post_type == 'joint':
+        extra = '&type=joints'
+    elif mode == 'food' and post_type == 'chef':
+        extra = '&type=chef'
+
+
     destination_url = (
         request.build_absolute_uri(destination)
         + f'?all=1{extra}#post-{post._meta.label_lower}-{post.pk}'

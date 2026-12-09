@@ -25,6 +25,10 @@
             <span class="content">Food & Drinks</span>
         </button>
 
+        <!-- <button class="mode purpink" type="button" data-url="{% url 'gifts:list' %}">
+            <span class="content">Gifts & Flowers</span>
+        </button>  -->
+
         <button class="mode activities" type="button" data-url="{% url 'activities_home' %}">
             <span class="content">Activities</span>
         </button>
@@ -48,15 +52,17 @@
         <button class="mode thrift" type="button" data-url="{% url 'thrift:list' %}">
             <span class="content">Thrifting & Others</span>
         </button>
+        
+        <button class="mode december" type="button" data-url="{% url 'december_home' %}">
+            <span class="content">December To Remember</span>
+        </button>
 
         <button class="mode transport" type="button" disabled>
             <span class="content">Transport</span>
             <span class = "soon">Coming soon</span>
         </button> 
         
-        <button class="mode december" type="button" data-url="{% url 'december_home' %}">
-            <span class="content">December To Remember</span>
-        </button>
+        
         
     </div>
 </div>

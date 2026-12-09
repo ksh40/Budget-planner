@@ -31,7 +31,7 @@ def deploy_contract():
         bytecode=contract_interface['bin']
     )
     
-    account = w3.eth.account.from_key(settings.WALLET_PRIVATE_KEY)
+    # account = w3.eth.account.from_key(settings.WALLET_PRIVATE_KEY)
     
     transaction = contract.constructor().build_transaction({
         'from': account.address,
@@ -74,7 +74,7 @@ def get_contract():
 
 def register_permit(permit_number, issuing_authority):
     w3, contract = get_contract()
-    account = w3.eth.account.from_key(settings.WALLET_PRIVATE_KEY)
+    # account = w3.eth.account.from_key(settings.WALLET_PRIVATE_KEY)
     
     transaction = contract.functions.registerPermit(
         permit_number,
@@ -99,7 +99,7 @@ def register_permit(permit_number, issuing_authority):
 
 def verify_permit(permit_number, issuing_authority):
     w3, contract = get_contract()
-    account = w3.eth.account.from_key(settings.WALLET_PRIVATE_KEY)
+    # account = w3.eth.account.from_key(settings.WALLET_PRIVATE_KEY)
 
     # First check the result using call() — no gas needed, instant
     is_valid = contract.functions.verifyPermit(

@@ -1,0 +1,56 @@
+{% extends 'plan/base.html' %}
+{% block title %}Your email | UkoNaNgapi?{% endblock %}
+{% block extra_head %}{% include "emailsetup/_styles.html" %}{% endblock %}
+{% block content %}
+
+<a href="{% url 'wangapi_security' %}" class="back-btn">← Account security</a>
+
+<div class="container">
+    <h1>Your email</h1>
+
+    <div class="re-card">
+        {% if info.state == "verified" %}
+            <p class="re-status ok">Confirmed: <strong>{{ info.email }}</strong></p>
+            <p class="re-help">You can sign in with this email and use it to reset your password.
+                To change it, enter a new address below. The old one keeps working until you confirm the new one.</p>
+        {% elif info.state == "pending" %}
+            <p class="re-status wait">Waiting for you to confirm <strong>{{ info.pending }}</strong>. Check your inbox and spam folder.</p>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="resend">
+                <button type="submit" class="re-btn">Resend the link</button>
+            </form>
+            <p class="re-help" style="margin-top:1rem;">Wrong address? Enter the right one below.</p>
+        {% elif info.state == "unconfirmed" %}
+            <p class="re-status wait">Your email <strong>{{ info.email }}</strong> isn't confirmed yet.</p>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="confirm_current">
+                <button type="submit" class="re-btn">Send me a confirmation link</button>
+            </form>
+            <p class="re-help" style="margin-top:1rem;">Want to use a different address? Enter it below.</p>
+        {% else %}
+            <p class="re-help">Add an email so you can reset your password without your hint, and sign in with it.</p>
+        {% endif %}
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            <label for="{{ form.email.id_for_label }}">{% if info.state == "none" %}Email{% else %}New email{% endif %}</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+
+            {% if needs_password %}
+                <label for="id_password">Current password</label>
+                {% include 'wangapi/_password_input.html' with name='password' id='id_password' autocomplete='current-password' required=True %}
+                {{ form.password.errors }}
+            {% endif %}
+
+            <button type="submit" class="re-btn">Send confirmation link</button>
+        </form>
+    </div>
+
+    <p class="re-small">Your email is private. It is only used to confirm it is really you and to reset your password.</p>
+</div>
+{% endblock %}

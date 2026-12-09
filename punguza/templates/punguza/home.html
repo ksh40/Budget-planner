@@ -1,5 +1,6 @@
 {% extends 'plan/base.html' %}
 {% load l10n %}
+{% block title %}"Nitapunguza" LOL | UkoNaNgapi?{% endblock %}
 {% block og_title %}"Nitapunguza" LOL | UkoNaNgapi?{% endblock %}
 {% block og_description %}
 Discover alcohol within your budget around Nairobi.
@@ -8,9 +9,11 @@ Discover alcohol within your budget around Nairobi.
 {% block og_image %}
 https://ukonangapi.lol/static/plan/images/uknpunguza.jpg
 {% endblock %}
+{% block twitter_image %}https://ukonangapi.lol/static/plan/images/uknpunguza.jpg{% endblock %}
 {% block og_url %}https://ukonangapi.lol/punguza/{% endblock %}
-{% block title %}"Nitapunguza" LOL | UkoNaNgapi?{% endblock %}
+
 {% block content %}
+
 
 <a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
 
@@ -19,68 +22,114 @@ https://ukonangapi.lol/static/plan/images/uknpunguza.jpg
     <p class="age-note">18+ only. Please drink responsibly.</p>
 
     <form method="get" class="budget-form">
+        <input type="hidden" name="type" value="{{ tab }}">
         <label for="amount">Budget: KSH</label>
         <input type="number" id="amount" name="amount" step="0.01" min="0"
                placeholder="Uko na?" value="{% if amount %}{{ amount|floatformat:'2u' }}{% endif %}">
         <button type="submit">EDIT & GO</button>
     </form>
-    <a href="?all=1&amount={{ amount|floatformat:'2u' }}" class="show-all-btn">View All Products Without Budgeting</a>
+    <p></p>
+    <nav class="food-tabs" aria-label="Nitapunguza sections">
+        <a href="?type=deals{% if show_all %}&all=1{% endif %}{% if amount %}&amount={{ amount|floatformat:'2u' }}{% endif %}" 
+        class="{% if tab == 'deals' %}active{% endif %}">In stores</a>
+        <a href="?type=joints{% if show_all %}&all=1{% endif %}{% if amount %}&amount={{ amount|floatformat:'2u' }}{% endif %}" 
+        class="{% if tab == 'joints' %}active{% endif %}">Joints/Happy hours/Watchparties</a>
+    </nav>
+    <a href="?all=1&amount={{ amount|floatformat:'2u' }}{% if tab == 'joints' %}&type=joints{% endif %}" 
+    class="show-all-btn">View All {% if tab == 'joints' %}Joints{% else %}Products{% endif %} Without Budgeting</a>
     
 
-    {% if results %}
-        <ul class="results tulia">
-            {% for r in results %}
-                <li id="post-{{ r.kind }}-{{ r.pk }}" class="result-item">
-                    <div class="result-img-wrap">
-                        {% if r.image %}<img src="{{ r.image.url }}" alt="{{ r.name }}" class="result-img">{% endif %}
-                    </div>
-                     <div class="result-body  has-bm">
-                        <div class="result-content">
-                            <strong>
-                                <span class="result-name" title="{{ r.name }}">{{ r.name }}</span>
-                                <span class="result-place">{{ r.place }}</span>
-                                {% if r.description %}<span class="result-description">{{ r.description }}</span>{% endif %}
-                            </strong>
-                            <span class="result-price">KSH {{ r.price|floatformat:2 }}</span>
-                            {% if not show_all %}<span class="change">KSH {{ r.change|floatformat:2 }} left over</span>{% endif %}
-                            <div class="social-links">
-                                {% if r.instagram %}<a href="{{ r.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
-                                {% if r.twitter %}<a href="{{ r.twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>{% endif %}
-                                {% if r.tiktok %}<a href="{{ r.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
-                                {% if r.website %}<a href="{{ r.website }}" target="_blank" rel="noopener noreferrer">Website</a>{% endif %}
-                            </div>
-
-                            <div class="split" data-price="{{ r.price|unlocalize }}">
-                                <div class="split-controls">
-                                    <button type="button" class="split-minus" aria-label="Fewer people" disabled>−</button>
-                                    <span class="split-count">1</span>
-                                    <button type="button" class="split-plus" aria-label="More people">+</button>
-                                </div>
-                                <p class="split-text">Out of the <span class="split-people">1 person</span>, each person pays KSH <span class="split-each">{{ r.price|floatformat:2 }}</span></p>
-                            </div>
-                            <div class="comrades" data-price="{{ r.price|unlocalize }}">
-                                <button type="button" class="comrades-toggle" aria-expanded="false">Comrades</button>
-                                <div class="comrades-panel" hidden>
-                                    <p class="comrades-hint">Uneven contributions? Each person enters their own amount.</p>
-                                    <div class="comrades-rows"></div>
-                                    <div class="comrades-actions">
-                                        <button type="button" class="comrades-add">+ Add person</button>
-                                        <button type="button" class="comrades-clear">Clear</button>
-                                    </div>
-                                    <div class="comrades-bar"><div class="comrades-bar-fill"></div></div>
-                                    <p class="comrades-summary" aria-live="polite"></p>
-                                </div>
-                            </div>
+        {% if results %}
+        {% if tab == 'joints' %}
+            <ul class="results">
+                {% for r in results %}
+                    <li id="post-{{ r.kind }}-{{ r.pk }}" class="result-item">
+                        {% if r.image %}
+                        <div class="result-img-wrap">
+                            <img src="{{ r.image.url }}" alt="{{ r.name }}" class="result-img">
                         </div>
-                        {% include 'wangapi/bookmark_button.html' with kind=r.kind pk=r.pk saved=r.saved count=r.saves share_mode='punguza' share_type='punguza' %}
-                    </div>  
-                </li>
-            {% endfor %}
-        </ul>
+                        {% endif %}
+                        <div class="result-body has-bm">
+                            <div class="result-content">
+                                <strong class="result-name">{{ r.name }}
+                                    <span class="result-place">{{ r.place }}</span>
+                                    {% if r.description %}<span class="result-description">{{ r.description }}</span>{% endif %}
+                                </strong>
+                                <span class="result-price">KSH {{ r.price|floatformat:2 }}</span>
+                                {% if r.tag_label %}<span class="result-tag">{{ r.tag_label }}</span>{% endif %}
+                                {% if r.tag == 'happy_hour' %}<span class="result-date">{{ r.happy_from }} to {{ r.happy_to }}</span>{% endif %}
+                                {% if not show_all %}<span class="change">KSH {{ r.change|floatformat:2 }} left over</span>{% endif %}
+                                <div class="social-links">
+                                    {% if r.instagram %}<a href="{{ r.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
+                                    {% if r.twitter %}<a href="{{ r.twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>{% endif %}
+                                    {% if r.tiktok %}<a href="{{ r.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
+                                    {% if r.website %}<a href="{{ r.website }}" target="_blank" rel="noopener noreferrer">Website</a>{% endif %}
+                                </div>
+                            </div>
+                            {% include 'wangapi/bookmark_button.html' with kind=r.kind pk=r.pk saved=r.saved count=r.saves share_mode='punguza' share_type='joint' %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <ul class="results tulia">
+                {% for r in results %}
+                    <li id="post-{{ r.kind }}-{{ r.pk }}" class="result-item">
+                        <div class="result-img-wrap">
+                            {% if r.image %}<img src="{{ r.image.url }}" alt="{{ r.name }}" class="result-img">{% endif %}
+                        </div>
+                        <div class="result-body  has-bm">
+                            <div class="result-content">
+                                <strong>
+                                    <span class="result-name" title="{{ r.name }}">{{ r.name }}</span>
+                                    <span class="result-place">{{ r.place }}</span>
+                                    {% if r.description %}<span class="result-description">{{ r.description }}</span>{% endif %}
+                                </strong>
+                                <span class="result-price">KSH {{ r.price|floatformat:2 }}</span>
+                                {% if not show_all %}<span class="change">KSH {{ r.change|floatformat:2 }} left over</span>{% endif %}
+                                <div class="social-links">
+                                    {% if r.instagram %}<a href="{{ r.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
+                                    {% if r.twitter %}<a href="{{ r.twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>{% endif %}
+                                    {% if r.tiktok %}<a href="{{ r.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
+                                    {% if r.website %}<a href="{{ r.website }}" target="_blank" 
+                                    style="background-color: rgb(151, 48, 86); color: rgb(0, 221, 255);"
+                                    rel="noopener noreferrer">BUY NOW?</a>{% endif %}
+                                </div>
+
+                                <div class="split" data-price="{{ r.price|unlocalize }}">
+                                    <div class="split-controls">
+                                        <button type="button" class="split-minus" aria-label="Fewer people" disabled>−</button>
+                                        <span class="split-count">1</span>
+                                        <button type="button" class="split-plus" aria-label="More people">+</button>
+                                    </div>
+                                    <p class="split-text">Out of the <span class="split-people">1 person</span>, 
+                                        each person pays KSH <span class="split-each">{{ r.price|floatformat:2 }}</span></p>
+                                </div>
+                                <div class="comrades" data-price="{{ r.price|unlocalize }}">
+                                    <button type="button" class="comrades-toggle" aria-expanded="false">Comrades</button>
+                                    <div class="comrades-panel" hidden>
+                                        <p class="comrades-hint">Uneven contributions? Each person enters their own amount.</p>
+                                        <div class="comrades-rows"></div>
+                                        <div class="comrades-actions">
+                                            <button type="button" class="comrades-add">+ Add person</button>
+                                            <button type="button" class="comrades-clear">Clear</button>
+                                        </div>
+                                        <div class="comrades-bar"><div class="comrades-bar-fill"></div></div>
+                                        <p class="comrades-summary" aria-live="polite"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% include 'wangapi/bookmark_button.html' with kind=r.kind pk=r.pk saved=r.saved count=r.saves share_mode='punguza' share_type='punguza' %}
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
     {% else %}
         <p style="margin-top: 25px;margin-bottom: 25px;
         color: rgb(232, 4, 4);background: #0d012f;
-        font-weight: 400;font-size: 1.4rem;">Unfortunately no drinks within your budget AS OF NOW.</p>
+        font-weight: 400;font-size: 1.4rem;">Unfortunately no {% if tab == 'joints' %}joints or 
+        happy hours{% else %}drinks{% endif %} within your budget AS OF NOW.</p>
     {% endif %}
     {% if not show_all %}<footer style="font-size: 1rem;font-weight: 300;">
     <p>Budget: KSH {{ amount|floatformat:2 }} </p>

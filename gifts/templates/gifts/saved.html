@@ -1,0 +1,23 @@
+{% extends 'plan/base.html' %}
+{% block title %}Saved Gifts | UkoNaNgapi?{% endblock %}
+{% block content %}
+
+<a href="{% url 'homeplan' %}" class="back-btn">← Back To Home</a>
+
+<div class="container">
+    <h1>Saved Gifts</h1>
+
+    {% if products %}
+        {% include "gifts/_saved_cards.html" %}
+    {% else %}
+        <p style="margin-top: 25px; margin-bottom: 25px;
+        color: rgb(232, 4, 4); background: #0d012f;
+        font-weight: 400; font-size: 1.4rem;">
+            You haven't saved any gifts yet.</p>
+    {% endif %}
+
+    <a href="{% url 'gifts:list' %}" class="show-all-btn">Browse Purpink Gifts</a>
+</div>
+{% endblock %}
+
+{% block scripts %}{% include "gifts/_bookmark_script.html" %}{% endblock %}

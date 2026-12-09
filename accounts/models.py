@@ -49,7 +49,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(default=False)
     date_joined = models.DateTimeField(auto_now_add=True)
 
-    # Organiser verification
+    
     verification_document = models.FileField(upload_to="verification_docs/",storage= private_storage,blank=True, null=True,)
     verification_document_hash = models.CharField(max_length=64, blank=True)
     is_verified = models.BooleanField(default=False)
@@ -101,11 +101,18 @@ class Profile(models.Model):
     interests = models.TextField(blank=True, help_text='Comma-separated interests')
     bookmarks_public = models.BooleanField(default=False)
 
-    # Password-reset hint
+    email_verified = models.BooleanField(default=False)
+    email_verified_at = models.DateTimeField(null=True, blank=True)
+    pending_email = models.EmailField(blank=True)
+    last_verification_sent_at = models.DateTimeField(null=True, blank=True)
+    last_reset_sent_at = models.DateTimeField(null=True, blank=True)
+
     hint_question = models.CharField(max_length=120, blank=True)
     hint_answer_hash = models.CharField(max_length=128, blank=True)
     hint_failed = models.PositiveSmallIntegerField(default=0)
     hint_locked_until = models.DateTimeField(null=True, blank=True)
+
+    google_sub = models.CharField(max_length=64, unique=True, null=True, blank=True)
 
     def __str__(self):
         return f'{self.user.username} profile'

@@ -1,0 +1,74 @@
+<script>
+(function () {
+    var BOOKMARK_URL = "{% url 'gifts:bookmark' %}";
+    var LOGIN_URL = "{% url 'wangapi_login' %}?next={{ request.get_full_path|urlencode }}";
+    var CSRF = "{{ csrf_token }}";
+    var AUTHED = "{{ request.user.is_authenticated|yesno:'true,false' }}" === "true";
+
+    
+    document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-gift-id]");
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!AUTHED) { window.location.href = LOGIN_URL; return; }
+        if (btn.dataset.busy) return;
+
+        var removing = btn.hasAttribute("data-gift-remove");   
+        var wasSaved = btn.classList.contains("is-saved");
+        var label = btn.querySelector(".bm-label");
+        var countEl = btn.querySelector(".bm-count");
+        var prevCount = countEl ? (parseInt(countEl.textContent, 10) || 0) : 0;
+
+        function paint(saved, count) {
+            btn.classList.toggle("is-saved", saved);
+            btn.setAttribute("aria-pressed", saved ? "true" : "false");
+            if (label) label.textContent = saved ? "Nimekumark" : "Hmmmmmmmm🤔";
+            if (countEl) { countEl.textContent = count; countEl.hidden = !count; }
+        }
+
+        
+        if (!removing) paint(!wasSaved, Math.max(0, prevCount + (wasSaved ? -1 : 1)));
+        btn.dataset.busy = "1";
+
+        var params = { product_id: btn.dataset.giftId };
+        if (removing) params.mode = "remove";
+
+        fetch(BOOKMARK_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "X-CSRFToken": CSRF,
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams(params)
+        })
+        .then(function (r) {
+            if (r.status === 401) { window.location.href = LOGIN_URL; return null; }
+            if (!r.ok) throw new Error("bookmark failed");
+            return r.json();
+        })
+        .then(function (data) {
+            if (!data) return;
+            if (removing) {
+                var card = btn.closest(".wn-card");
+                if (card) card.remove();
+                var list = document.getElementById("wn-saved");
+                if (list && !list.querySelector(".wn-card")) list.hidden = true;
+                var empty = document.getElementById("wn-empty");
+                if (empty && (!list || list.hidden) &&
+                    !document.querySelector("#panel-saved .wn-saved-recipes")) {
+                    empty.hidden = false;
+                }
+                return;
+            }
+            paint(data.saved, data.count);   
+        })
+        .catch(function () {
+            if (!removing) paint(wasSaved, prevCount);   
+        })
+        .finally(function () { delete btn.dataset.busy; });
+    }, true);
+})();
+</script>

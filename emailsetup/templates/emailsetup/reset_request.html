@@ -1,0 +1,28 @@
+{% extends 'plan/base.html' %}
+{% block title %}Reset password by email | UkoNaNgapi?{% endblock %}
+{% block extra_head %}{% include "emailsetup/_styles.html" %}{% endblock %}
+{% block content %}
+
+<a href="{% url 'wangapi_login' %}" class="back-btn">← Sign in</a>
+
+<div class="container">
+    <h1>Reset by email</h1>
+    <div class="re-card">
+        {% if sent %}
+            <p class="re-status ok">If that account has a confirmed email, we've sent a reset link to it.</p>
+            <p class="re-help">It can take a minute. Check your spam folder too. The link works for a limited time.</p>
+        {% else %}
+            <p class="re-help">Enter your username or your confirmed email.</p>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <label for="{{ form.identifier.id_for_label }}">Username or email</label>
+                {{ form.identifier }}
+                {{ form.identifier.errors }}
+                <button type="submit" class="re-btn">Email me a reset link</button>
+            </form>
+        {% endif %}
+        <p class="re-help" style="margin-top:1rem;">No confirmed email on your account? <a class="re-link" href="{% url 'wangapi_forgot' %}">Use your hint instead</a>.</p>
+    </div>
+</div>
+{% endblock %}

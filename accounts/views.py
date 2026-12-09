@@ -7,6 +7,12 @@ from django.contrib.auth.forms import AuthenticationForm
 import hashlib
 from django.shortcuts import get_object_or_404, render
 from accounts.models import User
+import logging
+from emailsetup.forms import EmailOrUsernameLoginForm
+from emailsetup.services import start_verification
+
+logger = logging.getLogger(__name__)
+
 
 def register_view(request):
     if request.method == 'POST':
@@ -16,7 +22,11 @@ def register_view(request):
             user.set_password(form.cleaned_data['password1'])
             user.save()
             from .emails import send_welcome_email
-            send_welcome_email(user)
+            try:
+                send_welcome_email(user)
+            except Exception:
+                logger.exception('Welcome email failed')   
+            start_verification(request, user, user.email)  
             login(request, user)
             messages.success(request, f'Welcome to Evently, {user.username}!')
             if user.role == 'attendee':
@@ -36,8 +46,8 @@ def login_view(request):
             messages.success(request, f'Welcome back, {user.username}!')
             return redirect('/evently')
     else:
-        form = AuthenticationForm()
-    return render(request, 'accounts/login.html', {'form': form})
+        form = EmailOrUsernameLoginForm(request, data=request.POST)
+    return render(request, 'accounts/templates/accounts/login.html', {'form': form})
 
 
 def logout_view(request):

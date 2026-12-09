@@ -1,0 +1,22 @@
+{# Shown inside Account security via {% recovery_email_box %} #}
+{% if info %}
+<div class="re-box" style="margin: 1rem 0 50px;">
+    <h2 style="font-size: 1.8rem;">Email</h2>
+    {% if info.state == "verified" %}
+        <p class="wn-hint" style="color: rgb(255, 253, 145); font-size: 1.1rem; background-color: black;
+        padding: 10px;">
+            Confirmed: <strong>{{ info.email }}</strong>. Able to sign in and reset password.</p>
+        <a class="wn-btn" href="{% url 'emailsetup:manage' %}" 
+        style="font-size: 1.3rem; padding: 5px 230px; margin-top: 5px; background-color: rgb(28, 90, 99);">Change email</a>
+    {% elif info.state == "pending" %}
+        <p class="wn-hint">Waiting for you to confirm <strong>{{ info.pending }}</strong>. Check your inbox and spam.</p>
+        <a class="wn-btn" href="{% url 'emailsetup:manage' %}">Resend or change</a>
+    {% elif info.state == "unconfirmed" %}
+        <p class="wn-hint">Your email <strong>{{ info.email }}</strong> isn't confirmed yet. Confirm it to reset your password by email.</p>
+        <a class="wn-btn" href="{% url 'emailsetup:manage' %}">Confirm email</a>
+    {% else %}
+        <p class="wn-hint">No email yet. Add one to reset your password by email and to sign in with it.</p>
+        <a class="wn-btn" href="{% url 'emailsetup:manage' %}">Add email</a>
+    {% endif %}
+</div>
+{% endif %}

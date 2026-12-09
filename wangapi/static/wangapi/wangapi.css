@@ -165,8 +165,10 @@
 .bm-count[hidden] { display: none; }
 
 
-.wn-auth { max-width: 380px; }
+.wn-auth { max-width: 600px; }
 .wn-lead { margin-bottom: 1rem; color: #e0e0e0; font-size: 0.95rem; }
+
+
 
 .wn-form {
     display: flex;
@@ -177,8 +179,10 @@
     background: rgba(248, 175, 111, 0.93);
     color: #284c22;
     text-align: left;
+    margin-bottom: 1rem;
 }
-.wn-form label { font-size: 0.85rem; font-weight: 600; }
+.wn-form label { font-size: 0.95rem; font-weight: 600; }
+.wn-form input[type=email],
 .wn-form input[type="text"],
 .wn-form input[type="password"] {
     width: 100%;
@@ -229,13 +233,24 @@
     font-weight: 600;
     cursor: pointer;
 }
+.wn-alt wn-small{
+    margin-top: 0.6rem;
+    padding: 0.35rem;
+    border: 0;
+    border-radius: 999px;
+    background: #226f99;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
 .wn-submit:hover { background: #4f7f1a; }
 .wn-submit-danger { background: #b3261e; }
 .wn-submit-danger:hover { background: #8f1d17; }
 
-.wn-alt { margin-top: 1rem; font-size: 0.9rem; color: #e0e0e0; }
+.wn-alt { margin-top: 1rem; font-size: 1.1rem; color: #e0e0e0; }
 .wn-alt a { color: #fff; text-decoration: underline; }
-.wn-small { font-size: 0.8rem; opacity: 0.85; }
+.wn-small { font-size: 1rem; opacity: 0.85; }
 
 
 .wn-profile { max-width: 760px; }
@@ -752,8 +767,10 @@
         display: grid;
         grid-template-columns: 1fr auto 1fr;
         align-items: center;
-        position: sticky;
+        position: fixed;
         top: 0;
+        left: 0;
+        right: 0;
         z-index: 1000;
         width: 100%;
         box-sizing: border-box;
@@ -762,6 +779,29 @@
             -45deg, #ff2a2a,#cd6438
         );
         border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    .wn-root > .wn-bell { display: none; }
+
+    html { scroll-padding-top: 72px; }
+    main { padding-top: 1.25rem; }
+    body { padding-top: 64px; }
+
+    .mobile-menu:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        position: absolute;
+        top: 100%;
+        right: 12px;
+        z-index: 1001;
+        min-width: 180px;
+        padding: 8px;
+        background: linear-gradient(
+            -45deg, #ff2a2a, #cd6438
+        );
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
     }
 
     .mobile-home,

@@ -70,6 +70,13 @@ def decorate_items(user, items, kind):
 def decorate_recipes(user, recipes):
     return decorate_items(user, recipes, RECIPE_KIND)
 
+def decorate_objects(user, objs):
+    objs = list(objs)
+    rows = [{'kind': o._meta.label_lower, 'pk': o.pk} for o in objs]
+    attach_bookmarks(user, rows)
+    for obj, row in zip(objs, rows):
+        obj.kind, obj.saved, obj.saves = row['kind'], row['saved'], row['saves']
+    return objs
 
 def social_links(obj):
     links = []

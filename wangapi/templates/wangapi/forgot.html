@@ -6,13 +6,19 @@
 <div class="container wn-auth">
     <h1>Forgot password</h1>
     {% if step == 1 %}
-        <p class="wn-lead">Enter your username. You'll answer your hint to set a new password.</p>
+        <p class="wn-lead">Enter your username. You'll answer your hint to set a new password. 
+            Or you have a confirmed email? Tap the Reset link below</p>
         <form method="post" class="wn-form">
             {% csrf_token %}
             {% if error %}<p class="wn-error">{{ error }}</p>{% endif %}
             <label for="id_username">Username</label>
             <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" required autofocus>
+            <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
             <button type="submit" class="wn-submit">Next</button>
+            <p class="wn-alt wn-small" style=" padding: 0.15rem;border: 0;border-radius: 999px;background: #226f99;
+            color: #fff;font: inherit;cursor: pointer;text-align: center;">
+            <a href="{% url 'emailsetup:reset_request' %}"
+            style=" text-decoration: none;">Reset link via email</a></p>
         </form>
     {% else %}
         <p class="wn-lead">Answer your hint, then choose a new password.</p>
@@ -31,9 +37,13 @@
             {% include 'wangapi/_password_input.html' with name='confirm_password' id='id_confirm_password' autocomplete='new-password' required=True %}
             {% for error in form.confirm_password.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
 
+            <div class="cf-turnstile" data-sitekey="{{ turnstile_site_key }}"></div>
+            {% if captcha_error %}<p class="wn-error">{{ captcha_error }}</p>{% endif %}
+
             <button type="submit" class="wn-submit"{% if locked %} disabled{% endif %}>Set new password</button>
         </form>
         <p class="wn-alt wn-small"><a href="?reset=1">Not your account? Start over</a></p>
     {% endif %}
 </div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 {% endblock %}

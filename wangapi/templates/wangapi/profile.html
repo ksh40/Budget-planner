@@ -130,10 +130,10 @@
             <div id="panel-saved" role="tabpanel" aria-labelledby="tab-saved"{% if default_tab != 'saved' %} hidden{% endif %}>
                 <div class="wn-head">
                     <h2>Marking Your Territory</h2>
-                    {% if is_owner and items %}<button type="button" class="wn-edit" id="wn-edit">Edit</button>{% endif %}
+                    {% if is_owner and items or is_owner and saved_gifts %}<button type="button" class="wn-edit" id="wn-edit">Edit</button>{% endif %}
                 </div>
 
-                {% if items %}
+                {% if items or saved_gifts %}
                     <ul class="wn-saved" id="wn-saved">
                         {% for i in items %}
                             <li class="wn-card">
@@ -157,6 +157,28 @@
                                 </div>
                             </li>
                         {% endfor %}
+
+                        {% for g in saved_gifts %}
+                            <li class="wn-card">
+                                <div class="wn-card-img">
+                                    {% if g.image_url %}<img src="{{ g.image_url }}" alt="{{ g.image_alt|default:g.title }}" loading="lazy">{% endif %}
+                                </div>
+                                <div class="wn-card-body">
+                                    <div class="wn-card-text">
+                                        <strong>{{ g.title }}</strong>
+                                        <span class="wn-card-place">Purpink Gifts</span>
+                                        <span>{% if g.currency == "KES" %}KSH{% else %}{{ g.currency }}{% endif %} {{ g.price|floatformat:2 }}</span>
+                                        {% if not g.available %}<span>Sold out</span>{% endif %}
+                                        <span class="wn-card-links">
+                                            <a href="{{ g.url }}" target="_blank" rel="noopener noreferrer nofollow">Purpink</a>
+                                        </span>
+                                    </div>
+                                    {% if is_owner %}
+                                        <button type="button" class="wn-remove" data-gift-id="{{ g.id }}" data-gift-remove="1">Remove</button>
+                                    {% endif %}
+                                </div>
+                            </li>
+                        {% endfor %}
                     </ul>
                 {% endif %}
 
@@ -170,10 +192,86 @@
                     </div>
                 {% endif %}
 
-                <p class="wn-empty" id="wn-empty"{% if items or saved_recipes %} hidden{% endif %}>Nothing saved yet. Tap Hmmmmmm🤔 on any post to save it.</p>
+                <p class="wn-empty" id="wn-empty"{% if items or saved_recipes or saved_gifts %} hidden{% endif %}>Nothing saved yet. Tap Hmmmmmm🤔 on any post to save it.</p>
             </div>
         {% endif %}
     </div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'recipes/recipes.js' %}" defer></script>{% endblock %}
+{% block scripts %}
+<script src="{% static 'recipes/recipes.js' %}" defer></script>
+{% if is_owner %}
+<script>
+(function () {
+    var BOOKMARK_URL = "{% url 'gifts:bookmark' %}";
+    var LOGIN_URL = "{% url 'wangapi_login' %}?next={{ request.get_full_path|urlencode }}";
+    var CSRF = "{{ csrf_token }}";
+    var AUTHED = "{{ request.user.is_authenticated|yesno:'true,false' }}" === "true";
+
+    document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-gift-id]");
+        if (!btn) return;
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (!AUTHED) { window.location.href = LOGIN_URL; return; }
+        if (btn.dataset.busy) return;
+
+        var removing = btn.hasAttribute("data-gift-remove");
+        var wasSaved = btn.classList.contains("is-saved");
+        var label = btn.querySelector(".bm-label");
+        var countEl = btn.querySelector(".bm-count");
+        var prevCount = countEl ? (parseInt(countEl.textContent, 10) || 0) : 0;
+
+        function paint(saved, count) {
+            btn.classList.toggle("is-saved", saved);
+            btn.setAttribute("aria-pressed", saved ? "true" : "false");
+            if (label) label.textContent = saved ? "Nimekumark" : "Hmmmmmmmm🤔";
+            if (countEl) { countEl.textContent = count; countEl.hidden = !count; }
+        }
+
+        if (!removing) paint(!wasSaved, Math.max(0, prevCount + (wasSaved ? -1 : 1)));
+        btn.dataset.busy = "1";
+
+        var params = { product_id: btn.dataset.giftId };
+        if (removing) params.mode = "remove";
+
+        fetch(BOOKMARK_URL, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "X-CSRFToken": CSRF,
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: new URLSearchParams(params)
+        })
+        .then(function (r) {
+            if (r.status === 401) { window.location.href = LOGIN_URL; return null; }
+            if (!r.ok) throw new Error("bookmark failed");
+            return r.json();
+        })
+        .then(function (data) {
+            if (!data) return;
+            if (removing) {
+                var card = btn.closest(".wn-card");
+                if (card) card.remove();
+                var list = document.getElementById("wn-saved");
+                if (list && !list.querySelector(".wn-card")) list.hidden = true;
+                var empty = document.getElementById("wn-empty");
+                if (empty && (!list || list.hidden) &&
+                    !document.querySelector("#panel-saved .wn-saved-recipes")) {
+                    empty.hidden = false;
+                }
+                return;
+            }
+            paint(data.saved, data.count);
+        })
+        .catch(function () {
+            if (!removing) paint(wasSaved, prevCount);
+        })
+        .finally(function () { delete btn.dataset.busy; });
+    }, true);
+})();
+</script>
+{% endif %}
+{% endblock %}

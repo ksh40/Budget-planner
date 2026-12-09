@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
+from gifts.saved import saved_gifts_for 
 
 from accounts.models import Profile, User
 from eventful.models import Eventful
@@ -20,8 +21,13 @@ from recipes.models import ChefProfile, Recipe, Status
 from thrift.models import ThriftItem
 from django.db import transaction
 
+from .captcha import turnstile_ok
+from django.conf import settings
+
 from .forms import ForgotResetForm, PictureForm, RegisterForm, SecurityForm, UsernameForm
 from .models import Bookmark
+from emailsetup.forms import EmailOrUsernameLoginForm
+from emailsetup.services import start_verification
 from .utils import (
     PLACEHOLDER_SUFFIX,
     THRIFT_KIND,
@@ -47,25 +53,33 @@ def _safe_next(request):
 
 class WangapiLoginView(LoginView):
     template_name = 'wangapi/login.html'
+    authentication_form = EmailOrUsernameLoginForm
     redirect_authenticated_user = True
-
 
 def register_view(request):
     if request.user.is_authenticated:
         return redirect('wangapi_profile')
 
     form = RegisterForm(request.POST or None)
-    if request.method == 'POST' and form.is_valid():
-        user = form.save()
-        login(request, user)
-        notify_welcome(user, f'Karibu, {user.username}!')
-        return redirect(_safe_next(request))
+    captcha_error = ''
+    if request.method == 'POST':
+        if not turnstile_ok(request):
+            captcha_error = 'Please complete the check and try again.'
+        elif form.is_valid():
+            user = form.save()
+            login(request, user)
+            notify_welcome(user, f'Karibu, {user.username}!')
+            result = start_verification(request, user, form.cleaned_data['email'])
+            if result == 'sent':
+                messages.info(request, 'We sent a link to your email. Click it to confirm.')
+            return redirect(_safe_next(request))
 
     return render(request, 'wangapi/register.html', {
         'form': form,
         'next': request.POST.get('next') or request.GET.get('next') or '',
+        'turnstile_site_key': settings.TURNSTILE_SITE_KEY,
+        'captcha_error': captcha_error,
     })
-
 
 def _profile_context(request, owner, profile, form, username_form):
     is_owner = request.user.is_authenticated and request.user.pk == owner.pk
@@ -95,10 +109,11 @@ def _profile_context(request, owner, profile, form, username_form):
         my_thrift = decorate_items(request.user, list(tqs), THRIFT_KIND)
 
     show_bookmarks = is_owner or profile.bookmarks_public
-    items, saved = [], []
+    items, saved, saved_gifts = [], [], []
     if show_bookmarks:
         items = saved_items(owner)
         saved = saved_recipes(request.user, owner)
+        saved_gifts = saved_gifts_for(owner)
 
     return {
         'owner': owner,
@@ -109,6 +124,7 @@ def _profile_context(request, owner, profile, form, username_form):
         'chef_links': chef.social_links if chef and (chef_ok or is_owner) else [],
         'my_recipes': my_recipes,
         'my_thrift': my_thrift,
+        'saved_gifts': saved_gifts,
         'show_bookmarks': show_bookmarks,
         'items': items,
         'saved_recipes': saved,
@@ -206,9 +222,18 @@ def delete_account_view(request):
         messages.error(request, "Staff accounts can't be deleted here.")
         return redirect('wangapi_profile')
 
+    needs_password = user.has_usable_password()   
     error = ''
     if request.method == 'POST':
-        if user.check_password(request.POST.get('password', '')):
+        if needs_password:
+            confirmed = user.check_password(request.POST.get('password', ''))
+            wrong = "That password isn't right."
+        else:
+            typed = request.POST.get('confirm_username', '').strip()
+            confirmed = typed.lower() == user.username.lower()
+            wrong = "That isn't your username. Type it exactly to confirm."
+
+        if confirmed:
             try:
                 user.delete()
             except ProtectedError:
@@ -218,9 +243,11 @@ def delete_account_view(request):
                 messages.success(request, 'Your account has been deleted.')
                 return redirect('homeplan')
         else:
-            error = "That password isn't right."
+            error = wrong
 
-    return render(request, 'wangapi/delete_account.html', {'error': error})
+    return render(request, 'wangapi/delete_account.html', {
+        'error': error, 'needs_password': needs_password,
+    })
 
 
 def _is_staff(user):
@@ -266,10 +293,12 @@ def security_view(request):
         'form': form,
         'has_hint': form.profile.has_hint,
         'hint_question': form.profile.hint_question,
+        'needs_current': 'current_password' in form.fields,
     })
 
 
 FORGOT_KEY = 'forgot_uid'
+CAPTCHA_MSG = 'Please complete the check and try again.'
 
 
 def forgot_view(request):
@@ -287,26 +316,38 @@ def forgot_view(request):
             request.session.pop(FORGOT_KEY, None)
             profile = None
 
-    # Step 1: which account?
+    site_key = settings.TURNSTILE_SITE_KEY
+
     if profile is None:
         error = ''
         if request.method == 'POST':
-            username = request.POST.get('username', '').strip()
-            candidate = (
-                Profile.objects.select_related('user')
-                .filter(user__username__iexact=username).first()
-            )
-            if candidate and candidate.has_hint:
-                request.session[FORGOT_KEY] = candidate.user_id
-                return redirect('wangapi_forgot')
-            error = ("We couldn't find an account with a hint for that username. "
-                     "If you never added a hint, ask the admin to reset your password.")
-        return render(request, 'wangapi/forgot.html', {'step': 1, 'error': error})
+            if not turnstile_ok(request):
+                error = CAPTCHA_MSG
+            else:
+                username = request.POST.get('username', '').strip()
+                candidate = (
+                    Profile.objects.select_related('user')
+                    .filter(user__username__iexact=username).first()
+                )
+                if candidate and candidate.has_hint:
+                    request.session[FORGOT_KEY] = candidate.user_id
+                    return redirect('wangapi_forgot')
+                error = ("We couldn't find an account with a hint for that username. "
+                         "If your email was confirmed, tap the Reset link via Email "
+                         "below or contact the admin.")
+        return render(request, 'wangapi/forgot.html', {
+            'step': 1, 'error': error, 'turnstile_site_key': site_key,
+        })
 
-    # Step 2: answer the hint and choose a new password
+    # Step 2: hint answer + new password
     form = ForgotResetForm(profile.user, request.POST or None)
     locked = profile.hint_locked
-    if request.method == 'POST' and not locked and form.is_valid():
+    captcha_error = ''
+
+    if request.method == 'POST' and not turnstile_ok(request):
+        
+        captcha_error = CAPTCHA_MSG
+    elif request.method == 'POST' and not locked and form.is_valid():
         with transaction.atomic():
             fresh = (
                 Profile.objects.select_for_update().select_related('user')
@@ -328,4 +369,5 @@ def forgot_view(request):
 
     return render(request, 'wangapi/forgot.html', {
         'step': 2, 'form': form, 'question': profile.hint_question, 'locked': locked,
+        'turnstile_site_key': site_key, 'captcha_error': captcha_error,
     })

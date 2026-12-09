@@ -1,15 +1,19 @@
 {% extends 'plan/base.html' %}
+{% load static %}
+{% block title %}Foods And Drinks | UkoNaNgapi?{% endblock %}
 {% block og_title %}Foods And Drinks | UkoNaNgapi?{% endblock %}
 {% block og_description %}
-Discover Foods and drinks within your budget around Nairobi.
+Discover foods and drinks within your budget around Nairobi.
 {% endblock %}
-
 {% block og_image %}
 https://ukonangapi.lol/static/plan/images/uknfood.jpg
 {% endblock %}
+{% block twitter_image %}
+https://ukonangapi.lol/static/plan/images/uknfood.jpg
+{% endblock %}
 {% block og_url %}https://ukonangapi.lol/food/{% endblock %}
-{% block title %}Foods And Drinks | UkoNaNgapi?{% endblock %}
 {% block extra_head %}
+
 <style>
 .food-tabs{display:inline-flex;background:#fff;border-radius:8px;overflow:hidden;margin:10px 0 18px}
 .food-tabs a{padding:8px 18px;color:#111;font-weight:600;text-decoration:none;border-right:1px solid #ddd}
@@ -24,16 +28,15 @@ https://ukonangapi.lol/static/plan/images/uknfood.jpg
 <div class="container">
     <a href="{% url 'homeplan' %}" class="back-btn">← Back to home</a>
     <h1>Food and Drinks</h1>
-
-
-
+    <p></p>
     <form method="get" class="budget-form">
         <input type="hidden" name="type" value="{{ tab }}">
         <label for="amount">Budget: KSH</label>
         <input type="number" id="amount" name="amount" step="0.01" min="0"
         placeholder="Uko na?" value="{% if not show_all %}{% if amount %}{{ amount|floatformat:'2u' }}{% endif %}{% endif %}">
            <button type="submit">EDIT & GO</button>
-    </form>    
+    </form>
+    <p></p>
     <nav class="food-tabs" aria-label="Food sections">
         <a href="?type=eat{% if show_all %}&all=1{% endif %}{% if amount %}&amount={{ amount|floatformat:'2u' }}{% endif %}" class="{% if tab == 'eat' %}active{% endif %}">Something to eat</a>
         <a href="?type=chef{% if show_all %}&all=1{% endif %}{% if amount %}&amount={{ amount|floatformat:'2u' }}{% endif %}" class="{% if tab == 'chef' %}active{% endif %}">Private chef</a>
@@ -42,34 +45,30 @@ https://ukonangapi.lol/static/plan/images/uknfood.jpg
 
     {% if tab == 'chef' %}
         {% if chefs %}
-            <ul class="results">
+            <ul class="chef-grid">
                 {% for c in chefs %}
-                    <li id="chef-{{ c.pk }}" class="result-item">
+                     <li id="post-{{ c.kind }}-{{ c.pk }}" class="chef-card">
                         {% if c.image %}
-                        <div class="result-img-wrap">
-                            <img src="{{ c.image.url }}" alt="{{ c.name }}" class="result-img">
-                        </div>
+                            <img class="chef-photo" src="{{ c.image.url }}" alt="{{ c.name }}" loading="lazy">
+                        {% else %}
+                            <div class="chef-photo chef-nophoto" aria-hidden="true">🍽️</div>
                         {% endif %}
-                        <div class="result-body">
-                            <div class="result-content">
-                                <strong class="result-name">{{ c.name }}
-                                {% if c.location %}<span class="result-place">{{ c.location }}</span>{% endif %}
-                                {% if c.description %}<span class="result-description">{{ c.description }}</span>{% endif %}
-                                </strong>
-                                <span class="result-price">{{ c.price_display }}</span>
-                                {% if c.phone %}
-                                    <div class="chef-tags">
-                                        <a class="chef-tag" href="tel:{{ c.phone_link }}">📞 {{ c.phone }}</a>
-                                    </div>
-                                {% endif %}
-                                <div class="social-links">
-                                    {% if c.instagram %}<a href="{{ c.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
-                                    {% if c.twitter %}<a href="{{ c.twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>{% endif %}
-                                    {% if c.tiktok %}<a href="{{ c.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
-                                    {% if c.website %}<a href="{{ c.website }}" target="_blank" rel="noopener noreferrer">Web</a>{% endif %}
-                                </div>
+                        <div class="chef-info">
+                            <div class="chef-name">{{ c.name }}</div>
+                            <p class="chef-price">{{ c.price_display }}</p>
+                            <div class="chef-chips">
+                                {% if c.location %}<span class="chef-chip chef-chip-dark">{{ c.location }}</span>{% endif %}
+                                {% if c.phone %}<a class="chef-chip chef-chip-peach" href="tel:{{ c.phone_link }}">📞 {{ c.phone }}</a>{% endif %}
+                            </div>
+                            {% if c.description %}<p class="chef-desc">{{ c.description }}</p>{% endif %}
+                            <div class="chef-links">
+                                {% if c.website %}<a class="chef-btn" href="{{ c.website }}" target="_blank" rel="noopener noreferrer">Website</a>{% endif %}
+                                {% if c.instagram %}<a class="chef-btn chef-btn-alt" href="{{ c.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
+                                {% if c.tiktok %}<a class="chef-btn chef-btn-alt" href="{{ c.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
+                                {% if c.twitter %}<a class="chef-btn chef-btn-alt" href="{{ c.twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>{% endif %}
                             </div>
                         </div>
+                        {% include 'wangapi/bookmark_button.html' with kind=c.kind pk=c.pk saved=c.saved count=c.saves share_mode='food' share_type='chef' %}
                     </li>
                 {% endfor %}
             </ul>
@@ -101,8 +100,9 @@ https://ukonangapi.lol/static/plan/images/uknfood.jpg
                                 rel="noopener noreferrer">Twitter</a>{% endif %}
                                 {% if r.tiktok %}<a href="{{ r.tiktok }}" target="_blank"
                                 rel="noopener noreferrer">TikTok</a>{% endif %}
-                                {% if r.website %}<a href="{{ r.website }}" target="_blank"
-                                rel="noopener noreferrer">Web</a>{% endif %}
+                                {% if r.website %}<a href="{{ r.website }}" target="_blank" 
+                                style="background-color: rgb(151, 48, 86); color: rgb(0, 221, 255);"
+                                rel="noopener noreferrer">BUY NOW?</a>{% endif %}
                             </div>
                         </div>   
                         {% if r.type == 'item' %}

@@ -1,0 +1,25 @@
+{% extends 'plan/base.html' %}
+{% block title %}Confirm email | UkoNaNgapi?{% endblock %}
+{% block extra_head %}{% include "emailsetup/_styles.html" %}{% endblock %}
+{% block content %}
+
+<a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
+
+<div class="container">
+    <h1>Confirm email</h1>
+    <div class="re-card">
+        {% if state == "confirmed" %}
+            <p class="re-status ok">All set. <strong>{{ confirmed_email }}</strong> is now confirmed.</p>
+            <p class="re-help">You can use it to reset your password and to sign in.</p>
+        {% elif state == "already" %}
+            <p class="re-status ok">This email is already confirmed.</p>
+        {% elif state == "taken" %}
+            <p class="re-status wait">That email is already used by another account, so it can't be used here.</p>
+        {% else %}
+            <p class="re-status wait">This link is invalid, has expired, or was replaced by a newer one.</p>
+            <p class="re-help">Sign in and ask for a new link from Account security.</p>
+        {% endif %}
+        <a class="re-btn" href="{% url 'wangapi_security' %}">Account security</a>
+    </div>
+</div>
+{% endblock %}

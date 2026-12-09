@@ -33,6 +33,8 @@ urlpatterns = [
     path('recipes/', include('recipes.urls')),
     path('thrift/', include('thrift.urls')),
     path('december/', include('december.urls')),
+    path("gifts/", include("gifts.urls")),
+    path('email/', include('emailsetup.urls')),
 
     path(
     "sitemap.xml",

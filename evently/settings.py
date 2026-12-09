@@ -47,6 +47,8 @@ INSTALLED_APPS = [
     'recipes',
     'thrift',
     'december',
+    'gifts',
+    'emailsetup',
     
 ]   
 
@@ -77,6 +79,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'notifications.context_processors.nav_notifications',
+                'gifts.context_processors.gifts_flag',
             ],
         },
     },
@@ -156,24 +159,61 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'accounts.User'
 
+
+#DEDICATED SECTIONNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+
+GIFTS_ENABLED = os.environ.get("GIFTS_ENABLED", "false").lower() == "true"
+GIFTS_SOURCE = os.environ.get("GIFTS_SOURCE", "mock")         
+GIFTS_CACHE_SECONDS = int(os.environ.get("GIFTS_CACHE_SECONDS", "300"))
+GIFTS_STORE_PUBLIC_URL = os.environ.get("GIFTS_STORE_PUBLIC_URL", "https://www.purpink.co.ke")
+
+SHOPIFY_STORE_DOMAIN = os.environ.get("SHOPIFY_STORE_DOMAIN", "")        
+SHOPIFY_STOREFRONT_TOKEN = os.environ.get("SHOPIFY_STOREFRONT_TOKEN", "")
+SHOPIFY_API_VERSION = os.environ.get("SHOPIFY_API_VERSION", "2026-04")
+
+#DEDICATED SECTIONNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN
+
+
 LOGIN_URL = '/accounts/login/'
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/accounts/login/'
 
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = config('EMAIL_HOST_USER')
-EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
-DEFAULT_FROM_EMAIL = config('EMAIL_HOST_USER')
+
+RESEND_API_KEY = config("RESEND_API_KEY", default="")
+if RESEND_API_KEY:
+    EMAIL_BACKEND = "anymail.backends.resend.EmailBackend"
+    ANYMAIL = {"RESEND_API_KEY": RESEND_API_KEY}
+else:
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="UkoNaNgapi <noreply@ukonangapi.lol>")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+SITE_URL = config("SITE_URL", default="http://127.0.0.1:8000")   
+PASSWORD_RESET_TIMEOUT = 60 * 60   
+
+AUTHENTICATION_BACKENDS = [
+    "emailsetup.backends.ConfirmedEmailBackend",   
+]
+
+GOOGLE_CLIENT_ID = config("GOOGLE_CLIENT_ID", default="")
+
+if DEBUG:
+    TURNSTILE_SITE_KEY = config('TURNSTILE_SITE_KEY', default='1x00000000000000000000AA')
+    TURNSTILE_SECRET_KEY = config('TURNSTILE_SECRET_KEY', default='1x0000000000000000000000000000000AA')
+else:
+    TURNSTILE_SITE_KEY = config('TURNSTILE_SITE_KEY')      
+    TURNSTILE_SECRET_KEY = config('TURNSTILE_SECRET_KEY')
 
 INFURA_API_KEY = config('INFURA_API_KEY')
 WALLET_ADDRESS = config('WALLET_ADDRESS')
-WALLET_PRIVATE_KEY = config('WALLET_PRIVATE_KEY')
+# WALLET_PRIVATE_KEY = config('WALLET_PRIVATE_KEY')
 
-SESSION_COOKIE_SECURE = not DEBUG
-CSRF_COOKIE_SECURE = not DEBUG
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600          # raise to 31536000 once everything works
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',

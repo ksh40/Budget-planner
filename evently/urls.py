@@ -9,7 +9,7 @@ from django.contrib.sitemaps.views import sitemap
 from .sitemaps import StaticViewSitemap
 from wangapi.share_views import share_post_view
 from plan import views as plan_views
-
+from plan.views import manifest_view, service_worker_view
 
 urlpatterns = [
     #Evently
@@ -35,6 +35,8 @@ urlpatterns = [
     path('december/', include('december.urls')),
     path("gifts/", include("gifts.urls")),
     path('email/', include('emailsetup.urls')),
+    path('manifest.webmanifest', manifest_view),
+    path('sw.js', service_worker_view),
 
     path(
     "sitemap.xml",

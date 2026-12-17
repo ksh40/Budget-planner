@@ -1,0 +1,84 @@
+{% extends 'plan/base.html' %}
+{% block title %}About | UkoNaNgapi?{% endblock %}
+
+{% block og_title %}About | UkoNaNgapi?{% endblock %}
+{% block og_description %}Discover products and services in Nairobi that fit your budget.{% endblock %}
+{% block og_url %}https://ukonangapi.lol/about/{% endblock %}
+
+{% block body_class %}privacy-page{% endblock %}
+
+{% block content %}
+<div class="privacy-container">
+
+    <a href="{% url 'homeplan' %}" class="back-btn">← Back to Home</a>
+
+    <header class="privacy-header">
+        <h1>About UkoNaNgapi?</h1>
+    </header>
+
+    <div class="privacy-content">
+        <section>
+            <h2>What we do</h2>
+            <p>
+                UkoNaNgapi helps people in Nairobi, and soon other parts of the country, discover products and services
+                that fall within their budget. Users choose across various modes such as foods, events and many more.
+                UkoNaNgapi also helps local businesses, food curators and event organizers promote their products and
+                services, with their location, social media and website links shown on their posts. Users can also
+                post their thrifting businesses directly in the Thrifts mode, while food curators can post their recipes
+                directly. In both cases, users are able to edit or delete their posts.
+            </p>
+        </section>
+
+        <section>
+            <h2>The information on the website</h2>
+            <p>
+                The information on the website is collected directly from verified websites, promoters or businesses. It
+                can change if the business has direct access to editing, through website integration,
+                or by contacting us.
+            </p>
+        </section>
+
+        <section>
+            <h2>Website integration and listing packages</h2>
+
+            <h3>Basic listing - Free</h3>
+            <p>
+                Businesses have their products or services listed in our search directory according to their sector, with direct
+                links to their social media and websites, and ticketing links for event organizers. To get listed, contact us
+                through our social media or by email.
+            </p>
+
+            <h3>Basic web integration OR Self Posting - Pay Per Click + Transaction fee</h3>
+            <p>
+                Except for the thrifting and recipes modes, businesses gain access to directly uploading, editing or deleting their
+                products on our website. A profile link lets users view all your products on the website, and your social
+                media in case they want to join the community.
+            </p>
+            <p>
+                Businesses can also have their websites integrated into UkoNaNgapi so any product listed on their website will appear
+                in our search directory according to their sector. The business can edit their posts through their website,
+                and the changes apply automatically on our website. Payment renewal at the end of the month.
+            </p>
+
+            <h3>Basic web integration AND Self Posting - KSH 2000 per month</h3>
+            <p>
+                Businesses can integrate their website into UkoNaNgapi and upload products to our website. They can also
+                choose to have their own dedicated mode on the homepage alongside the other general modes.
+            </p>
+        </section>
+
+        <section class="privacy-contact" id="contact">
+            <h2>Join The Community/Contact us</h2>
+            <p>Any questions, suggestions or complaints? Want to advertise with us? Reach us through:</p>
+            <ul>
+                <li>Email: <a href="mailto:ads@ukonangapi.lol" style="color: rgb(237, 6, 6);">ads@ukonangapi.lol</a></li>
+                <li>Instagram: <a href="https://www.instagram.com/ukonangapi/" target="_blank" style="color: rgb(237, 6, 6);"rel="noopener noreferrer">@ukonangapi</a></li>
+                <li>TikTok: <a href="https://www.tiktok.com/@ukonangapi" target="_blank" style="color: rgb(237, 6, 6);" rel="noopener noreferrer">@ukonangapi</a></li>
+                <li>X: <a href="https://x.com/JeUkoNaNgapi" target="_blank" style="color: rgb(237, 6, 6);" rel="noopener noreferrer">@JeUkoNaNgapi</a></li>
+            </ul>
+            <p><a href="{% url 'privacy_policy' %}">Privacy policy</a></p>
+            <p class="privacy-brand">UkoNaNgapi?</p>
+        </section>
+    </div>
+</div>
+{% endblock %}

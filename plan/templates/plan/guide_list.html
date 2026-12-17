@@ -1,0 +1,33 @@
+{% extends 'plan/base.html' %}
+{% block title %}Guides | UkoNaNgapi?{% endblock %}
+
+{% block og_title %}Budget guides | UkoNaNgapi?{% endblock %}
+{% block og_description %}Real prices and tips for getting more out of your budget in Nairobi.{% endblock %}
+{% block og_url %}https://ukonangapi.lol/guides/{% endblock %}
+
+{% block body_class %}privacy-page{% endblock %}
+
+{% block content %}
+<div class="privacy-container">
+
+    <a href="{% url 'homeplan' %}" class="back-btn">← Back to Home</a>
+
+    <header class="privacy-header">
+        <h1>Guides</h1>
+        <p class="privacy-subtitle" style="font-size: large;">Tips that you can use on UkoNaNgapi.</p>
+    </header>
+
+    <div class="privacy-content">
+        {% for g in guides %}
+        <section>
+            <h2><a href="{% url 'guide_detail' g.slug %}">{{ g.title }}</a></h2>
+            <p>{{ g.summary }}</p>
+        </section>
+        {% empty %}
+        <section>
+            <p>No guides yet. Check back soon.</p>
+        </section>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

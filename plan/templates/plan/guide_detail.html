@@ -1,0 +1,27 @@
+{% extends 'plan/base.html' %}
+{% block title %}{{ guide.title }} | UkoNaNgapi?{% endblock %}
+
+{% block og_title %}{{ guide.title }} | UkoNaNgapi?{% endblock %}
+{% block og_description %}{{ guide.summary }}{% endblock %}
+{% block og_url %}https://ukonangapi.lol/guides/{{ guide.slug }}/{% endblock %}
+
+{% block body_class %}privacy-page{% endblock %}
+
+{% block content %}
+<div class="privacy-container">
+
+    <a href="{% url 'guides' %}" class="back-btn">← Back to Guides</a>
+
+    <header class="privacy-header">
+        <h1>{{ guide.title }}</h1>
+        <p class="privacy-subtitle">{{ guide.summary }}</p>
+        <span class="privacy-updated">Published {{ guide.created|date:"F Y" }}</span>
+    </header>
+
+    <div class="privacy-content">
+        <section>
+            {{ guide.body|safe }}
+        </section>
+    </div>
+</div>
+{% endblock %}

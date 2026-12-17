@@ -37,6 +37,7 @@ urlpatterns = [
     path('email/', include('emailsetup.urls')),
     path('manifest.webmanifest', manifest_view),
     path('sw.js', service_worker_view),
+    path('ads.txt', plan_views.ads_txt_view),
 
     path(
     "sitemap.xml",

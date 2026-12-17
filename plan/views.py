@@ -1,6 +1,7 @@
 from django.shortcuts import render
 from decimal import Decimal, InvalidOperation
-
+from django.shortcuts import get_object_or_404
+from .models import Guide
 from django.http import HttpResponse, JsonResponse
 from django.templatetags.static import static
 
@@ -18,6 +19,19 @@ def home_view(request):
 
 def privacy_policy(request):
     return render(request, 'plan/privacy_policy.html')
+
+def about_view(request):
+    return render(request, 'plan/about.html')
+
+from django.shortcuts import get_object_or_404
+
+def guide_list(request):
+    return render(request, 'plan/guide_list.html',
+                  {'guides': Guide.objects.filter(published=True)})
+
+def guide_detail(request, slug):
+    guide = get_object_or_404(Guide, slug=slug, published=True)
+    return render(request, 'plan/guide_detail.html', {'guide': guide})
 
 def manifest_view(request):
     data = {
@@ -46,3 +60,9 @@ def service_worker_view(request):
         "self.addEventListener('fetch', () => {});\n"
     )
     return HttpResponse(js, content_type="application/javascript")
+
+def ads_txt_view(request):
+    return HttpResponse(
+        "google.com, pub-2301777891533477, DIRECT, f08c47fec0942fa0\n",
+        content_type="text/plain",
+    )

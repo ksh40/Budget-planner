@@ -1,0 +1,25 @@
+[project]
+name = "evently-test"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "django==6.1.1",
+    "pg8000",
+    "django-pg8000",
+    "dj-database-url",
+    "django-import-export",
+    "django-storages",
+    "django-anymail",
+    "boto3",
+    "google-auth",
+    "requests",
+    "pillow",
+    "python-decouple",
+    "python-dotenv",
+    "whitenoise",
+    "tzdata",
+]
+
+[dependency-groups]
+dev = ["workers-py", "workers-runtime-sdk"]
+

@@ -1,6 +1,29 @@
 from pathlib import Path
 from decouple import config
 import os
+from workers import env
+
+
+for k in ["SECRET_KEY", "CF_TEST_PASSWORD"]:
+    v = getattr(env, k, None)
+    if v:
+        os.environ[k] = str(v)
+
+
+for k in """DB_NAME DB_USER DB_PASSWORD DB_HOST EMAIL_HOST_USER EMAIL_HOST_PASSWORD
+INFURA_API_KEY WALLET_ADDRESS WALLET_PRIVATE_KEY CLOUDINARY_CLOUD_NAME
+CLOUDINARY_API_KEY CLOUDINARY_API_SECRET R2_ACCOUNT_ID R2_ACCESS_KEY_ID
+R2_SECRET_ACCESS_KEY RESEND_API_KEY GOOGLE_CLIENT_ID""".split():
+    os.environ.setdefault(k, "dummy")
+
+os.environ.setdefault("DB_PORT", "5432")
+os.environ.setdefault("DEBUG", "False")
+os.environ.setdefault("DEFAULT_FROM_EMAIL", "test@example.com")
+os.environ.setdefault("SITE_URL", "https://example.com")
+
+os.environ.setdefault("TURNSTILE_SITE_KEY", "1x00000000000000000000AA")
+os.environ.setdefault("TURNSTILE_SECRET_KEY", "1x0000000000000000000000000000000AA")
+
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -224,3 +247,35 @@ CSRF_TRUSTED_ORIGINS = [
     "https://www.ukonangapi.lol",
     ]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+
+DATABASES = {"default": {
+    "ENGINE": "django.db.backends.postgresql",
+    "HOST": "placeholder", "PORT": 5432, "NAME": "placeholder",
+    "USER": "placeholder", "PASSWORD": "placeholder",
+    "OPTIONS": {"sslmode": "disable"},
+    "CONN_MAX_AGE": 0,
+}}
+
+ALLOWED_HOSTS = [".workers.dev"]
+CSRF_TRUSTED_ORIGINS = ["https://*.workers.dev"]
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "cf_public" / "static"
+STORAGES["staticfiles"] = {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"}
+MIDDLEWARE.remove("whitenoise.middleware.WhiteNoiseMiddleware")
+MIDDLEWARE.insert(0, "evently.gate.TestGate")
+MIDDLEWARE.insert(1, "evently.gate.HyperdriveSetup")
+
+DATABASES["default"]["ENGINE"] = "django_pg8000"
+DATABASES["default"]["OPTIONS"] = {"ssl_context": False}  # Hyperdrive handles TLS
+
+USE_I18N = False
+
+STORAGES["default"] = {
+    "BACKEND": "django.core.files.storage.FileSystemStorage",
+    "OPTIONS": {"location": "/tmp/media", "base_url": "https://media.ukonangapi.lol/"},
+}
+STORAGES["private"] = {
+    "BACKEND": "django.core.files.storage.FileSystemStorage",
+    "OPTIONS": {"location": "/tmp/private", "base_url": "/private/"},
+}

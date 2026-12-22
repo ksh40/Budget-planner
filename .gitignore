@@ -21,3 +21,7 @@ staticfiles/
 #media
 img/
 media/
+# Cloudflare generated files
+.wrangler/
+dist/
+.venv-workers/

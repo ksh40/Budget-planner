@@ -21,3 +21,9 @@ staticfiles/
 #media
 img/
 media/
+
+
+# /app/.venv/bin/python manage.py collectstatic --noinput
+# kill -HUP 1
+
+# python manage.py shell -c "exec(open('upload_images.py').read())"......code line to show images on site

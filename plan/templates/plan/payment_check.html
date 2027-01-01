@@ -1,0 +1,33 @@
+{% extends 'plan/base.html' %}
+{% block title %}Payment check | UkoNaNgapi?{% endblock %}
+{% block content %}
+<a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
+<div class="container wn-auth">
+    <h1>Payment check</h1>
+    {% for message in messages %}<p class="wn-lead">{{ message }}</p>{% endfor %}
+    {% for kind, pk, username, phone, amount, code, label, rejected in rows %}
+    <form method="post" class="wn-form">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="{{ kind }}">
+        <input type="hidden" name="pk" value="{{ pk }}">
+        <strong>{{ username }} ({{ phone }}) says they paid KSH {{ amount }}</strong>
+        <span>{{ label }}. M-Pesa code: <strong>{{ code }}</strong></span>
+        {% if rejected %}<span class="wn-error">Posts are hidden: not confirmed.</span>{% endif %}
+        <button type="submit" name="action" value="confirm" class="wn-submit">Payment confirmed</button>
+        {% if kind != "plan" and kind != "feed" and kind != "bill" and not rejected %}<button type="submit" name="action" value="reject" class="wn-submit wn-submit-danger">Not confirmed: hide posts</button>{% endif %}
+    </form>
+    {% empty %}<p class="wn-lead">Nothing waiting.</p>{% endfor %}
+    <h2>Integration bookings</h2>
+    {% for b in bookings %}
+    <form method="post" class="wn-form">
+        {% csrf_token %}
+        <input type="hidden" name="kind" value="booking">
+        <input type="hidden" name="pk" value="{{ b.pk }}">
+        <strong>{{ b.business }} ({{ b.user.username }}): {{ b.plan }}</strong>
+        <span>{{ b.website }}</span>
+        <span>{{ b.contact_via }}: {{ b.contact }}</span>
+        <button type="submit" name="action" value="confirm" class="wn-submit">Approve booking</button>
+    </form>
+    {% empty %}<p class="wn-lead">No bookings waiting.</p>{% endfor %}
+</div>
+{% endblock %}

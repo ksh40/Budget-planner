@@ -1,6 +1,7 @@
 from django.db import models
 import re
-class Item(models.Model):
+from plan.owned import BusinessOwned
+class Item(BusinessOwned): 
     CATEGORY_CHOICES = [
         ('restaurants', 'Restaurants'),
         ('snack', 'Snack'),
@@ -24,7 +25,7 @@ class Item(models.Model):
         return f"{self.name} — KSH {self.price}"
 
 
-class Bundle(models.Model):
+class Bundle(BusinessOwned):
     title = models.CharField(max_length=150)
     price = models.DecimalField(max_digits=8, decimal_places=2)
     description = models.TextField(blank=True)
@@ -35,7 +36,7 @@ class Bundle(models.Model):
     def __str__(self):
         return f"{self.title} — KSH {self.price}"
 
-class PrivateChef(models.Model):
+class PrivateChef(BusinessOwned):
     name = models.CharField(max_length=80)
     price_text = models.CharField(
         max_length=60,

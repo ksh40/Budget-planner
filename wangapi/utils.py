@@ -6,7 +6,7 @@ from .models import Bookmark
 PLACEHOLDER_SUFFIX = '@users.invalid'
 
 
-PLANNER_APPS = {'food', 'activities', 'eventful', 'punguza', 'students', 'recipes''thrift', 'december'}
+PLANNER_APPS = {'food', 'activities', 'eventful', 'punguza', 'students', 'recipes', 'thrift', 'december'}
 RECIPE_KIND = 'recipes.recipe'
 THRIFT_KIND = 'thrift.thriftitem'
 SOCIAL_FIELDS = (

@@ -30,9 +30,17 @@ class Bookmark(models.Model):
 
 
 class WangapiAccount(User):
-   
-
     class Meta:
         proxy = True
         verbose_name = 'Wangapi account'
         verbose_name_plural = 'Wangapi accounts'
+
+class Track(models.Model):
+    kind = models.CharField(max_length=4)         
+    mode = models.CharField(max_length=30)
+    amount = models.PositiveIntegerField(default=0)
+    empty = models.BooleanField(default=False)
+    label = models.CharField(max_length=150, blank=True)
+    link = models.CharField(max_length=30, blank=True)
+    created = models.DateTimeField(auto_now_add=True, db_index=True)
+ 

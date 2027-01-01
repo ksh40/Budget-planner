@@ -1,0 +1,46 @@
+{
+  "products": [
+    {
+      "id": 101,
+      "title": "Test Canvas Sneakers",
+      "handle": "test-sneakers",
+      "body_html": "Test product, not for sale.",
+      "variants": [
+        {
+          "id": 1010,
+          "price": "1500.00",
+          "available": true
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": 102,
+      "title": "Test Blue Jersey",
+      "handle": "test-jersey",
+      "body_html": "Test product, not for sale.",
+      "variants": [
+        {
+          "id": 1020,
+          "price": "500.00",
+          "available": true
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": 103,
+      "title": "Test Leather Bag",
+      "handle": "test-bag",
+      "body_html": "Test product, not for sale.",
+      "variants": [
+        {
+          "id": 1030,
+          "price": "900.00",
+          "available": false
+        }
+      ],
+      "images": []
+    }
+  ]
+}

@@ -5,8 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2301777891533477"
-     crossorigin="anonymous"></script>
+    crossorigin="anonymous"></script>
     <title>{% block title %}UkoNaNgapi?{% endblock %}</title>
+
+    <style>
+        html, body { overflow-x: hidden !important; max-width: 100%; }
+        main { min-width: 0; max-width: 100%; }
+        .bn {
+            overflow-x: auto !important;
+            scrollbar-width: none !important;
+        }
+        .bn::-webkit-scrollbar { display: none !important; }
+    </style>
 
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="theme-color" content="#ff2a2a">
@@ -20,7 +30,7 @@
     <meta property="og:description"
     content="{% block og_description %}Wondering what you can get for sh100, 250, 300, 534, 770, 1000 or whatever amount in Nairobi? 
     Usijistress, UkoNaNgapi itakusaidia kudiscover affordable food, activities, events and many more.{% endblock %}">
-    <meta property="og:image" content="{% block og_image %}https://ukonangapi.lol/static/plan/images/ukopreview.jpg{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}https://ukonangapi.lol/static/plan/images/ukopreview1.jpg{% endblock %}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
 
@@ -31,7 +41,7 @@
     <meta name="twitter:description"
         content="{% block twitter_description %}Discover affordable food, activities, events and more in Nairobi.{% endblock %}">
 
-    <meta name="twitter:image" content="{% block twitter_image %}https://ukonangapi.lol/static/plan/images/ukopreview.jpg{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}https://ukonangapi.lol/static/plan/images/ukopreview1.jpg{% endblock %}">
 
     <link rel="icon" type="image/png" href="{% static 'plan/images/uko.png' %}">
     <link rel="stylesheet" href="{% static 'plan/css/plan.css' %}">
@@ -53,11 +63,11 @@
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-977C2D1BZ2"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
 
-      gtag('config', 'G-977C2D1BZ2');
+    gtag('config', 'G-977C2D1BZ2');
     </script>
     {% block extra_head %}{% endblock %}    
 </head>
@@ -80,21 +90,24 @@
     </main>
 
     <footer class="site-footer">
-    <nav class="site-social" aria-label="Contact and social media">
-        <a href="https://www.instagram.com/ukonangapi/" target="_blank" rel="noopener noreferrer">Instagram</a>
-        <a href="https://www.tiktok.com/@ukonangapi" target="_blank" rel="noopener noreferrer">TikTok</a>
-        <a href="https://x.com/JeUkoNaNgapi" target="_blank" rel="noopener noreferrer">Twitter</a>
-        <a href="mailto:ads@ukonangapi.lol">Email</a>
+        <nav class="site-social" aria-label="Contact and social media">
+            <a href="https://www.instagram.com/ukonangapi/" target="_blank" rel="noopener noreferrer">Instagram</a>
+            <a href="https://www.tiktok.com/@ukonangapi" target="_blank" rel="noopener noreferrer">TikTok</a>
+            <a href="https://x.com/JeUkoNaNgapi" target="_blank" rel="noopener noreferrer">Twitter</a>
+            <a href="mailto:ads@ukonangapi.lol">Email</a>
+        </nav>
 
         <nav class="site-legal" aria-label="Legal information">
             <a href="{% url 'privacy_policy' %}">Privacy Policy</a>
+            <a href="/privacy/#terms">Terms of Service</a>
+            <a href="/privacy/#refund-policy">Refund Policy</a>
             <a href="{% url 'about' %}">About</a>
             <a href="{% url 'guides' %}">Guides</a>
             <a href="{% url 'about' %}#contact">Contact</a>
         </nav>
-    </nav>
+    
 
-        <p style="padding-top: 10px;">© 2026 UkoNaNgapi? — What You Can Get With Your Budget In Nairobi.</p>
+        <p style="padding-top: 10px;">© 2027 UkoNaNgapi? — What You Can Get With Your Budget In Nairobi.</p>
     </footer>
 
     {% if not user.is_authenticated and request.resolver_match.url_name != 'wangapi_register' and request.resolver_match.url_name != 'wangapi_login' and request.resolver_match.url_name != 'wangapi_forgot' %}
@@ -146,7 +159,12 @@
     {% block scripts %}{% endblock %}
     <script src="{% static 'wangapi/wangapi.js' %}" defer></script>
 
-    <div class="xmas-decorations">
+    <a href="https://buymesoda.com/YJcZlNfa32hE8XHm5kvFCx03A623"class="float"target="_blank"
+            rel="noopener noreferrer"aria-label="Visit our other website">
+                <span>Support</span>
+    </a>
+
+    <!-- <div class="xmas-decorations">
         <div class="xmas-right" id="xmas-tree" role="button"
             tabindex="0" aria-label="Show Christmas message">
             🎄
@@ -163,13 +181,9 @@
         {% for i in "123456789012345678901234" %}
             <span class="xmas-bulb"></span>
         {% endfor %}
-    </div>
-    <a href="https://buymesoda.com/YJcZlNfa32hE8XHm5kvFCx03A623"class="float"target="_blank"
-        rel="noopener noreferrer"aria-label="Visit our other website">
-            <span>Support</span>
-    </a>
+    </div> -->
 
-    <script>
+    <!-- <script>
     (function () {
         const tree = document.getElementById("xmas-tree");
         const popup = document.getElementById("xmas-popup");
@@ -210,7 +224,7 @@
             }
         });
     })();
-    </script>
+    </script> -->
     <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
@@ -218,5 +232,6 @@
         });
     }
     </script>
+    <script src="{% static 'plan/js/photos.js' %}" defer></script>
 </body>
 </html>

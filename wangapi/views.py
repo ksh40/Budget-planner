@@ -20,6 +20,7 @@ from notifications.services import notify, notify_welcome
 from recipes.models import ChefProfile, Recipe, Status
 from thrift.models import ThriftItem
 from django.db import transaction
+from plan.dashboard import profile_extras
 
 from .captcha import turnstile_ok
 from django.conf import settings
@@ -28,6 +29,8 @@ from .forms import ForgotResetForm, PictureForm, RegisterForm, SecurityForm, Use
 from .models import Bookmark
 from emailsetup.forms import EmailOrUsernameLoginForm
 from emailsetup.services import start_verification
+from .stats import analytics_view
+
 from .utils import (
     PLACEHOLDER_SUFFIX,
     THRIFT_KIND,
@@ -115,7 +118,7 @@ def _profile_context(request, owner, profile, form, username_form):
         saved = saved_recipes(request.user, owner)
         saved_gifts = saved_gifts_for(owner)
 
-    return {
+    context = {
         'owner': owner,
         'profile': profile,
         'is_owner': is_owner,
@@ -132,7 +135,8 @@ def _profile_context(request, owner, profile, form, username_form):
         'form': form,
         'username_form': username_form,
     }
-
+    context.update(profile_extras(owner, request.user))
+    return context
 
 @login_required(login_url='wangapi_login')
 def profile_view(request):
@@ -160,7 +164,7 @@ def profile_view(request):
                 form.save()
                 notify(request.user, 'Your picture was updated.')
                 return redirect('wangapi_profile')
-
+    
     return render(
         request, 'wangapi/profile.html',
         _profile_context(request, request.user, profile, form, username_form),
@@ -173,7 +177,8 @@ def public_profile_view(request, username):
         raise Http404
     if request.user.is_authenticated and request.user.pk == owner.pk:
         return redirect('wangapi_profile')
-    if not ChefProfile.objects.filter(user=owner, status=Status.APPROVED).exists():
+    if (not ChefProfile.objects.filter(user=owner, status=Status.APPROVED).exists()
+            and not profile_extras(owner, request.user)["posts_count"]):
         raise Http404
     profile, _ = Profile.objects.get_or_create(user=owner)
     return render(
@@ -254,33 +259,13 @@ def _is_staff(user):
     return user.is_authenticated and user.is_staff
 
 
-@user_passes_test(_is_staff, login_url='wangapi_login')
-def analytics_view(request):
-    week_ago = timezone.now() - timedelta(days=7)
-    accounts_total = User.objects.count()
-    wangapi_accounts = User.objects.filter(email__endswith=PLACEHOLDER_SUFFIX).count()
-    evently_events = Event.objects.filter(status='approved').count()
-    eventful_events = Eventful.objects.count()
-
-    return render(request, 'wangapi/analytics.html', {
-        'accounts_total': accounts_total,
-        'wangapi_accounts': wangapi_accounts,
-        'evently_accounts': accounts_total - wangapi_accounts,
-        'new_accounts': User.objects.filter(date_joined__gte=week_ago).count(),
-        'events_total': evently_events + eventful_events,
-        'evently_events': evently_events,
-        'eventful_events': eventful_events,
-        'saves_total': Bookmark.objects.count(),
-        'top': top_saved(),
-    })
-
 @login_required(login_url='wangapi_login')
 def security_view(request):
     form = SecurityForm(request.user, request.POST or None)
     if request.method == 'POST' and form.is_valid():
         password_changed, hint_changed = form.save()
         if password_changed:
-            update_session_auth_hash(request, request.user)  # keeps this device logged in
+            update_session_auth_hash(request, request.user)  
         if password_changed and hint_changed:
             text = 'Your password and hint were updated.'
         elif password_changed:
@@ -339,7 +324,7 @@ def forgot_view(request):
             'step': 1, 'error': error, 'turnstile_site_key': site_key,
         })
 
-    # Step 2: hint answer + new password
+    
     form = ForgotResetForm(profile.user, request.POST or None)
     locked = profile.hint_locked
     captcha_error = ''

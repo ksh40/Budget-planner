@@ -1,0 +1,40 @@
+{% extends 'plan/base.html' %}
+{% load static %}
+{% block title %}{{ mode.label }} | UkoNaNgapi?{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">{% endblock %}
+{% block content %}
+<a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
+<div class="container">
+    <h1>{{ mode.label }}</h1>
+    {% if amount > 0 %}<p class="wn-lead">Within KSH {{ amount|floatformat:0 }}</p>{% endif %}
+    <ul class="results">
+        {% for item in items %}
+        <li id="post-{{ item.kind }}-{{ item.pk }}" class="result-item">
+            {% if item.picture %}<div class="result-img-wrap"><img src="{{ item.picture }}" alt="{{ item.name }}" class="result-img"></div>{% endif %}
+            <div class="result-body has-bm">
+                <div class="result-content">
+                    <strong class="result-name">{{ item.name }}</strong>
+                    <span class="result-price">KSH {{ item.price }}</span>
+                    {% if item.visit %}<div class="social-links"><a href="{{ item.visit }}" target="_blank" rel="noopener noreferrer">View</a></div>{% endif %}
+                </div>
+                <div class="bm-bar">
+                    <button type="button" class="bm-btn{% if item.saved %} is-saved{% endif %}"
+                            data-kind="{{ item.kind }}" data-pk="{{ item.pk }}"
+                            aria-pressed="{% if item.saved %}true{% else %}false{% endif %}">
+                        <span class="bm-label">{% if item.saved %}Nimekumark{% else %}Hmmmmmmmm🤔{% endif %}</span>
+                        <span class="bm-count"{% if not item.saves %} hidden{% endif %}>{{ item.saves }}</span>
+                    </button>
+                    <button type="button" class="sh-btn" aria-label="Share this post" data-url="{{ item.share }}">
+                        ↗<span class="copy-message"></span>
+                    </button>
+                </div>
+            </div>
+        </li>
+        {% empty %}
+        <li style="margin-top: 25px;margin-bottom: 25px;
+        color: rgb(232, 4, 4);background: #0d012f;
+        font-weight: 400;font-size: 1.4rem;">Unfortunately no products/services within your budget AS OF NOW.</li>
+        {% endfor %}
+    </ul>
+</div>
+{% endblock %}

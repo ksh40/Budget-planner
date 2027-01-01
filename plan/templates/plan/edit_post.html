@@ -1,0 +1,15 @@
+{% extends 'plan/base.html' %}
+{% block title %}Edit post | UkoNaNgapi?{% endblock %}
+{% block content %}
+<a href="{% url 'business' user.username %}" class="back-btn">← My posts</a>
+<div class="container wn-auth">
+    <h1>Edit post</h1>
+    <p class="wn-lead">{{ label }}</p>
+    <form method="post" enctype="multipart/form-data" class="wn-form">
+        {% csrf_token %}
+        {% if photo_error %}<p class="wn-error">{{ photo_error }}</p>{% endif %}
+        {{ form.as_p }}
+        <button type="submit" class="wn-submit">Save changes</button>
+    </form>
+</div>
+{% endblock %}

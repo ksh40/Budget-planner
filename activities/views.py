@@ -5,8 +5,9 @@ from wangapi.utils import attach_bookmarks
 
 def activities_home_view(request):
     amount, show_all = get_budget(request)
-    activities = Activity.objects.all() if show_all else Activity.objects.filter(price__lte=amount)
-
+    activities = Activity.objects.exclude(batch__rejected=True)
+    if not show_all:
+        activities = activities.filter(price__lte=amount)
     results = [{'pk': a.pk,
                 'kind': a._meta.label_lower,
                 'name': a.name, 

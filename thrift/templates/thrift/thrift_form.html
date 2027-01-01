@@ -1,11 +1,11 @@
 {% extends 'plan/base.html' %}
 {% load static %}
-{% block title %}{% if item %}Edit thrift{% else %}Post ur thrift{% endif %} | UkoNaNgapi?{% endblock %}
+{% block title %}{% if item %}Edit thrift{% else %}Post your thrift{% endif %} | UkoNaNgapi?{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">{% endblock %}
 {% block content %}
 <a href="{% if item %}{% url 'wangapi_profile' %}{% else %}{% url 'thrift:list' %}{% endif %}" class="back-btn">← Back</a>
 <div class="container rc-page">
-    <h1 class="rc-heading">{% if item %}Edit thrift{% else %}Post ur thrift{% endif %}</h1>
+    <h1 class="rc-heading">{% if item %}Edit thrift{% else %}Post your thrift{% endif %}</h1>
     <form method="post" enctype="multipart/form-data" class="rc-form">
         {% csrf_token %}
         <p>Posting as {{ request.user.username }}</p>
@@ -34,9 +34,17 @@
             <small>1 to 4 photos in total, each under 3 MB. The first one is the cover.</small>
             {% for e in photo_errors %}<p class="wn-error">{{ e }}</p>{% endfor %}
         </div>
+        {% if pay %}
+            <p>Your free 20 posts are used up. Send KSH {{ price }} to <strong>{{ number }}</strong>.</p>
+            {% if pay_error %}<p class="wn-error">{{ pay_error }}</p>{% endif %}
+            <label for="phone">M-Pesa number you paid from</label>
+            <input type="tel" name="phone" id="phone" required>
+            <label for="code">M-Pesa code</label>
+            <input type="text" name="code" id="code" maxlength="10" required>
+        {% endif %}
         <button type="submit" class="rc-btn">{% if item %}Save changes{% else %}Post thrift{% endif %}</button>
                 <small>{% if item %}Changes go live straight away.{% else %}Your thrift goes live straight away. 
-                    Other users can report posts that break the rules.{% endif %}</small>
+                    Other users can report posts if it is inappropriate/scam.{% endif %}</small>
     </form>
 </div>
 {% endblock %}

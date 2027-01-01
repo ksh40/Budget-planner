@@ -1,8 +1,10 @@
 from django.contrib import admin
 from django.db.models import Count
+from recipes.models import Status
+from .models import ThriftItem, ThriftPhoto, ThriftReport, ThriftAllowance, BulkBatch
 
-from .models import ThriftItem, ThriftPhoto, ThriftReport
 
+admin.site.register(ThriftAllowance)
 
 @admin.action(description="Approve selected")
 def approve(modeladmin, request, queryset):
@@ -62,3 +64,32 @@ class ThriftReportAdmin(admin.ModelAdmin):
     list_filter = ("resolved", "reason")
     search_fields = ("item__name", "user__username", "details")
     actions = [mark_resolved, remove_reported_items]
+
+@admin.register(BulkBatch)
+class BulkBatchAdmin(admin.ModelAdmin):
+    list_display = ["username", "phone", "paid_posts", "amount", "code",
+                    "verified", "rejected", "created_at"]
+    actions = ["verify", "reject"]
+
+    @admin.display(description="Username")
+    def username(self, batch):
+        return batch.seller.user.username
+
+    @admin.action(description="Payment confirmed")
+    def verify(self, request, queryset):
+        for batch in queryset.filter(verified=False):
+            allowance, _ = ThriftAllowance.objects.get_or_create(seller=batch.seller)
+            allowance.extra_slots += batch.paid_posts
+            allowance.save()
+            batch.items.update(status=Status.APPROVED, moderator_note="")
+            batch.verified = True
+            batch.rejected = False
+            batch.save()
+
+    @admin.action(description="Payment not confirmed: hide its posts")
+    def reject(self, request, queryset):
+        for batch in queryset.filter(verified=False):
+            batch.items.update(status=Status.REJECTED,
+                               moderator_note="Payment not confirmed.")
+            batch.rejected = True
+            batch.save()

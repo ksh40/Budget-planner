@@ -1,0 +1,10 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<form method="post">
+    {% csrf_token %}
+    {% for c in cards %}
+    <p><label><input type="checkbox" name="pick" value="{{ c.key }}"{% if c.key in picked %} checked{% endif %}> {{ c.name }} · {{ c.price }} · {{ c.place }}</label></p>
+    {% endfor %}
+    <input type="submit" value="Save banner">
+</form>
+{% endblock %}

@@ -14,6 +14,7 @@ ALLOWED_HOSTS = [
     "localhost",
     "127.0.0.1",
     "192.168.100.8",
+    ".shika.app",
 ]
 
 INSTALLED_APPS = [
@@ -80,6 +81,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'notifications.context_processors.nav_notifications',
                 'gifts.context_processors.gifts_flag',
+                'plan.context_processors.posting',
             ],
         },
     },
@@ -188,7 +190,10 @@ else:
 
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="UkoNaNgapi <noreply@ukonangapi.lol>")
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
 SITE_URL = config("SITE_URL", default="http://127.0.0.1:8000")   
+
+
 PASSWORD_RESET_TIMEOUT = 60 * 60   
 
 AUTHENTICATION_BACKENDS = [
@@ -214,13 +219,14 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_HSTS_SECONDS = 3600          # raise to 31536000 once everything works
+    SECURE_HSTS_SECONDS = 31536000         
     SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 
 CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
-    "https://*.vercel.app", 
-    "https://ukonangapi.lol", 
-    "https://www.ukonangapi.lol",
-    ]
+    'https://*.vercel.app',
+    'https://*.shika.app',
+    'https://ukonangapi.lol',
+    'https://www.ukonangapi.lol',
+]
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

@@ -15,9 +15,11 @@ from recipes.models import ChefProfile, Status
 from wangapi.utils import THRIFT_KIND, decorate_items
 
 from .forms import ThriftForm, ThriftReportForm
-from .models import ThriftItem, ThriftPhoto, ThriftReport
+from django.contrib import messages
+from .models import ThriftItem, ThriftPhoto, ThriftReport, BulkBatch
+from .bulk import PAY_NUMBER, PRICE, free_left, payment_error
 
-PAGE_SIZE = 12  # a multiple of 3, for the 3-column grid
+PAGE_SIZE = 12  
 
 
 def _verify_url():
@@ -29,11 +31,11 @@ def _plain(amount):
 
 
 def thrift_list(request):
-    # Same budget rules as every other mode.
+
     amount, show_all = get_budget(request)
     amount = min(amount, Decimal(10**9))
 
-    live = ThriftItem.objects.live().select_related("seller__user").prefetch_related("photos")
+    live = ThriftItem.objects.live().select_related("seller__user","batch").prefetch_related("photos")
     category = request.GET.get("category", "")
     if category in ThriftItem.Category.values:
         live = live.filter(category=category)
@@ -92,6 +94,14 @@ def thrift_list(request):
     })
 
 
+def _limit_reached(request):
+    messages.error(
+        request,
+        "Umejaza all your thrift spaces. Delete a post, pay KSH 20 per new post or check our other packages.",
+    )
+    return redirect("wangapi_profile")
+
+
 @login_required(login_url="wangapi_login")
 def thrift_create(request):
     seller = ChefProfile.objects.filter(user=request.user).first()
@@ -99,32 +109,52 @@ def thrift_create(request):
         return redirect(_verify_url())
 
     form = ThriftForm(request.POST or None)
-    photo_errors = []
+    photo_errors, pay_error = [], None
     if request.method == "POST":
-        files = request.FILES.getlist("photos")
         try:
-            files = check_photos(files)
+            files = check_photos(request.FILES.getlist("photos"))
         except ValidationError as error:
             photo_errors = error.messages
         if form.is_valid() and not photo_errors:
+            phone = request.POST.get("phone", "").replace(" ", "")
+            code = request.POST.get("code", "").strip().upper()
             with transaction.atomic():
-                item = form.save(commit=False)
-                item.seller = seller
-                item.status = Status.APPROVED  # no review: posts go live straight away
-                item.save()
-                for position, f in enumerate(files):
-                    ThriftPhoto.objects.create(item=item, image=f, position=position)
-            notify(
-                request.user,
-                f"Your thrift \u201c{item.name}\u201d iko live.",
-            )
-            notify_staff(
-                f"New thrift \u201c{item.name}\u201d from {request.user.username}.",
-                reverse("admin:thrift_thriftitem_change", args=[item.pk]),
-            )
-            return redirect("wangapi_profile")
-    return render(request, "thrift/thrift_form.html", {"form": form, "photo_errors": photo_errors})
+                ChefProfile.objects.select_for_update().get(pk=seller.pk)
+                pay = free_left(seller) == 0
+                pay_error = payment_error(seller, phone, code, PRICE) if pay else None
+                if not pay_error:
+                    batch = None
+                    if pay:
+                        batch = BulkBatch.objects.create(
+                            seller=seller, paid_posts=1, amount=PRICE,
+                            code=code, phone=phone)
+                    item = form.save(commit=False)
+                    item.seller = seller
+                    item.status = Status.APPROVED
+                    item.batch = batch
+                    item.save()
+                    for position, f in enumerate(files):
+                        ThriftPhoto.objects.create(item=item, image=f, position=position)
+            if not pay_error:
+                text = f"Your thrift \u201c{item.name}\u201d iko live."
+                if batch:
+                    text += " It shows as unverified until we confirm your payment."
+                    notify_staff(
+                        f"{request.user.username} ({phone}) says they paid KSH {PRICE}. "
+                        f"M-Pesa code {code}.",
+                        reverse("admin:thrift_bulkbatch_change", args=[batch.pk]),
+                    )
+                notify(request.user, text)
+                notify_staff(
+                    f"New thrift \u201c{item.name}\u201d from {request.user.username}.",
+                    reverse("admin:thrift_thriftitem_change", args=[item.pk]),
+                )
+                return redirect("wangapi_profile")
 
+    return render(request, "thrift/thrift_form.html", {
+        "form": form, "photo_errors": photo_errors, "pay_error": pay_error,
+        "pay": free_left(seller) == 0, "price": PRICE, "number": PAY_NUMBER,
+    })
 
 @login_required(login_url="wangapi_login")
 def thrift_edit(request, pk):

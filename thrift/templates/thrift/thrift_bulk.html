@@ -1,0 +1,50 @@
+{% extends 'plan/base.html' %}
+{% block title %}Mass post | UkoNaNgapi?{% endblock %}
+{% block content %}
+<a href="{% url 'thrift:list' %}" class="back-btn">← Thrift</a>
+<div class="container wn-auth">
+    <h1>Mass post</h1>
+    <p class="wn-lead">Up to {{ max_rows }} items. You have {{ free }} free spaces.</p>
+    <form method="post" enctype="multipart/form-data" class="wn-form">
+        {% csrf_token %}
+        {% for error in errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+
+        <p class="wn-hint">Spreadsheet columns, saved as CSV:<br>
+            <strong>name, category, gender, size, description, price, link, photos</strong></p>
+        <a download="thrift-template.csv" style="color:inherit;"
+           href="data:text/csv;charset=utf-8,name%2Ccategory%2Cgender%2Csize%2Cdescription%2Cprice%2Clink%2Cphotos%0ABlue%20jersey%2Cjerseys%2Cmen%2CM%2CGood%20condition%2C500%2C%2Cjersey1.jpg%3Bjersey2.jpg%0A">Download the template</a>
+
+        <label for="sheet">Your spreadsheet</label>
+        <input type="file" name="sheet" id="sheet" accept=".csv" required>
+        <label for="photos">All your photos</label>
+        <input type="file" name="photos" id="photos" accept="image/*" multiple>
+
+        <div id="pay" data-free="{{ free }}" data-price="{{ price }}" data-number="{{ number }}">
+            <p class="wn-hint" id="total" aria-live="polite"></p>
+            <label for="phone">M-Pesa number you paid from</label>
+            <input type="tel" name="phone" id="phone" maxlength="15" value="{{ request.POST.phone }}">
+            <label for="code">M-Pesa code (only if there is an amount to pay)</label>
+            <input type="text" name="code" id="code" maxlength="10" autocomplete="off">
+        </div>
+        <button type="submit" class="wn-submit">Upload</button>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('sheet').addEventListener('change', function () {
+    var file = this.files[0];
+    if (!file) return;
+    file.text().then(function (text) {
+        var box = document.getElementById('pay');
+        var count = Math.max(0, text.split(/\r?\n/).filter(function (l) {
+            return l.replace(/,/g, '').trim();
+        }).length - 1);
+        var amount = Math.max(0, count - Number(box.dataset.free)) * Number(box.dataset.price);
+        document.getElementById('total').textContent = count + ' items. ' +
+            (amount ? 'Send KSH ' + amount + ' to ' + box.dataset.number + ', then enter the code.'
+                    : 'Nothing to pay.');
+    });
+});
+</script>
+{% endblock %}

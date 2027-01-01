@@ -1,0 +1,86 @@
+{% extends 'plan/base.html' %}
+{% block title %}Mass post | UkoNaNgapi?{% endblock %}
+{% block content %}
+<a href="{% url 'packages' %}" class="back-btn">← Packages</a>
+<div class="container wn-auth">
+    <h1>Mass post</h1>
+    <form method="post" enctype="multipart/form-data" class="wn-form">
+        {% csrf_token %}
+        {% for error in errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+
+        <label for="section">Post to section</label>
+        <select name="section" id="section">
+            {% for key, label in sections %}<option value="{{ key }}"{% if key == section %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            <option value="thrift">Thrifting & Others</option>
+        </select>
+        <a id="template" href="?template={{ section }}" style="color: rgb(136, 244, 252) ;background-color: rgb(158, 149, 68);
+        border-radius: 900px; padding: 10px; text-align: center; text-decoration: none;">Download this section’s CSV template - 20 posts MAX</a>
+        <p class="wn-hint">Put one photo file name in the <strong>photo</strong> column. Dates: YYYY-MM-DD. One_time: Enter either 1(means it is not repetitive) or 0</p>
+
+        <label for="sheet">Your spreadsheet (CSV)</label>
+        <input type="file" name="sheet" id="sheet" accept=".csv" required>
+        <label for="photos">All your photos</label>
+        <input type="file" name="photos" id="photos" accept="image/*" multiple required>
+
+        {% if price %}
+        <p id="total" data-price="{{ price }}" aria-live="polite" style="background:rgb(72, 127, 87);color:rgb(232, 157, 224);padding:.75rem;border-radius:8px;
+        font-weight:700;">Choose your spreadsheet to see the total (KSH {{ price }} per post).</p>
+        <p class="wn-hint" style="font-size: 1em;">Send the total to <strong>{{ number }}</strong> by M-Pesa.</p>
+        <label for="phone">M-Pesa number you paid from</label>
+        <input type="tel" name="phone" id="phone" maxlength="15" value="{{ request.POST.phone }}">
+        <label for="code">M-Pesa code</label>
+        <input type="text" name="code" id="code" maxlength="10" autocomplete="off">
+        <label for="username">Username</label>
+        <input type="text" id="username" value="{{ request.user.username }}" readonly>
+        {% else %}<p class="wn-hint">Featured: no charge per post.</p>{% endif %}
+        
+        <button type="submit" class="wn-submit">Upload</button>
+    </form>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+var section = document.getElementById('section');
+var link = document.getElementById('template');
+
+function updateLink() {
+    link.href = '?template=' + section.value;
+}
+
+section.addEventListener('change', function () {
+    if (section.value === 'thrift') { window.location.href = "{% url 'thrift:bulk' %}"; return; }
+    updateLink();
+});
+link.addEventListener('click', updateLink);
+window.addEventListener('pageshow', updateLink);
+
+function countPosts(text) {
+    var count = 0, filled = false, quoted = false;
+    for (var i = 0; i < text.length; i++) {
+        var ch = text[i];
+        if (ch === '"') { quoted = !quoted; }
+        else if ((ch === '\n' || ch === '\r') && !quoted) {
+            if (filled) count++;
+            filled = false;
+        } else if (ch.trim() && ch !== ',' && ch !== ';') { filled = true; }
+    }
+    if (filled) count++;
+    return Math.max(count - 1, 0);
+}
+
+var total = document.getElementById('total');
+var sheet = document.getElementById('sheet');
+
+function updateTotal() {
+    if (!total || !sheet.files.length) return;
+    sheet.files[0].text().then(function (text) {
+        var posts = countPosts(text);
+        var price = Number(total.dataset.price);
+        total.textContent = posts + (posts === 1 ? ' post' : ' posts') + ' × KSH ' + price + ' = KSH ' + (posts * price).toLocaleString();
+    });
+}
+
+sheet.addEventListener('change', updateTotal);
+window.addEventListener('pageshow', updateTotal);
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'plan/base.html' %}
+
+{% block content %}
+<a href="{% url 'packages' %}" class="back-btn">← Packages</a>
+
+<div class="container wn-auth">
+    <h1>Website integration</h1>
+
+    <form method="post" class="wn-form">
+        {% csrf_token %}
+        {% for error in form.non_field_errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+        {{ form.section.label_tag }}
+        {{ form.section }}
+        {% for error in form.section.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+
+        {{ form.link.label_tag }}
+        {{ form.link }}
+        {% for error in form.link.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+
+        <details class="wn-hint">
+            <summary>(?) How to get a feed link</summary>
+            Shopify: your shop address + /products.json.
+            WooCommerce: a product feed plugin.
+            Custom site: ask your developer.
+        </details>
+
+        {% if not featured %}
+            <h3>M-Pesa payment</h3>
+            <p>Partner integration deposit: <strong>KSh 80</strong></p>
+            <p>Pay per click charges will be payable towards the end of the first 30 days.</p>
+            <p>Send KSh 80 to: <strong>{{ number }}</strong></p>
+            {{ form.phone.label_tag }}
+            {{ form.phone }}
+            {% for error in form.phone.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+            {{ form.code.label_tag }}
+            {{ form.code }}
+            {% for error in form.code.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+        {% endif %}
+        <button type="submit" class="wn-submit">
+            Submit for approval
+        </button>
+    </form>
+</div>
+{% endblock %}

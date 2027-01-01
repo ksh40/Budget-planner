@@ -32,7 +32,7 @@ class ThriftItem(models.Model):
         WOMEN = "women", "Women"
         UNISEX = "unisex", "Unisex"
 
-    # Sellers go through the same verification as cooks (one ChefProfile covers both).
+    
     seller = models.ForeignKey(
         ChefProfile, on_delete=models.CASCADE, related_name="thrift_items"
     )
@@ -55,6 +55,9 @@ class ThriftItem(models.Model):
 
     objects = ThriftQuerySet.as_manager()
 
+    feed= models.ForeignKey("plan.FeedSubmission", null=True, blank=True, editable=False,
+                             on_delete=models.SET_NULL, related_name="+")
+    feed_ref = models.CharField(max_length=40, blank=True, editable=False)
     class Meta:
         ordering = ["-created_at"]
 
@@ -111,6 +114,13 @@ class ThriftItem(models.Model):
         text += f" ({reasons})." if reasons else "."
         notify(user, text)
 
+    batch = models.ForeignKey("BulkBatch", null=True, blank=True, editable=False,
+                              on_delete=models.SET_NULL, related_name="items")
+
+    @property
+    def unverified(self):
+        return self.batch is not None and not self.batch.verified
+
 
 class ThriftPhoto(models.Model):
     item = models.ForeignKey(ThriftItem, on_delete=models.CASCADE, related_name="photos")
@@ -156,3 +166,36 @@ class ThriftReport(models.Model):
 
     def __str__(self):
         return f"{self.user} reported {self.item} ({self.reason})"
+
+
+
+FREE_THRIFT_LIMIT = 20
+
+
+class ThriftAllowance(models.Model):
+    seller = models.OneToOneField(
+        ChefProfile, on_delete=models.CASCADE, related_name="thrift_allowance"
+    )
+    extra_slots = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f"{self.seller.name}: {self.extra_slots} extra"
+
+
+def has_free_slot(seller):
+    allowance = ThriftAllowance.objects.filter(seller=seller).first()
+    extra = allowance.extra_slots if allowance else 0
+    return seller.thrift_items.live().filter(feed__isnull=True).count() < FREE_THRIFT_LIMIT + extra
+
+class BulkBatch(models.Model):
+    seller = models.ForeignKey(ChefProfile, on_delete=models.CASCADE)
+    paid_posts = models.PositiveIntegerField()
+    amount = models.PositiveIntegerField()
+    code = models.CharField(max_length=10, unique=True)
+    phone = models.CharField(max_length=15)
+    verified = models.BooleanField(default=False, editable=False)
+    rejected = models.BooleanField(default=False, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.seller.name}: KSH {self.amount} ({self.code})"

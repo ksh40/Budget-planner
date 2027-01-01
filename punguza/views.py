@@ -15,7 +15,9 @@ def punguza_home_view(request):
     tab = 'joints' if request.GET.get('type') == 'joints' else 'deals'
 
     if tab == 'joints':
-        joints = Joint.objects.all() if show_all else Joint.objects.filter(price__lte=amount)
+        joints = Joint.objects.exclude(batch__rejected=True)
+        if not show_all:
+            joints = joints.filter(price__lte=amount)
         results = [{
             'pk': j.pk,
             'kind': j._meta.label_lower,
@@ -31,7 +33,9 @@ def punguza_home_view(request):
             **_optional(j),
         } for j in joints]
     else:
-        punguza = Punguza.objects.all() if show_all else Punguza.objects.filter(price__lte=amount)
+        punguza = Punguza.objects.exclude(batch__rejected=True)
+        if not show_all:
+            punguza = punguza.filter(price__lte=amount)
         results = [{
             'pk': p.pk,
             'kind': p._meta.label_lower,

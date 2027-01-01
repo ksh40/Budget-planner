@@ -1,0 +1,27 @@
+{% extends 'plan/base.html' %}
+{% load static %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">{% endblock %}
+{% block title %}Post | UkoNaNgapi?{% endblock %}
+{% block content %}
+<a href="{% url 'packages' %}" class="back-btn">← Packages</a>
+<div class="container wn-auth">
+    <h1>Add a post</h1>
+    <form method="post" action="?section={{ section }}" enctype="multipart/form-data" class="wn-form">
+        {% csrf_token %}
+        <p class="wn-hint">Post to section:</p>
+        <nav class="rc-chips pk-sections" aria-label="Section">
+            {% for key, label in sections %}<a class="rc-chip" href="{% url 'post_one' %}?section={{ key }}"{% if key == section %} aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}
+        </nav>
+        {% for error in errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+        {{ form.as_p }}
+        {% if price %}
+        <p class="wn-hint">Send KSH {{ price }} to <strong>{{ number }}</strong> by M-Pesa.</p>
+        <label for="phone">M-Pesa number you paid from</label>
+        <input type="tel" name="phone" id="phone" value="{{ request.POST.phone }}" pattern="(\+?254|0)[17][0-9]{8}" title="e.g. 0712345678" required>
+        <label for="code">M-Pesa code</label>
+        <input type="text" name="code" id="code" maxlength="10" value="{{ request.POST.code }}" pattern="[A-Za-z0-9]{10}" title="10 letters and numbers" required>
+        {% endif %}
+        <button type="submit" class="wn-submit">Post</button>
+    </form>
+</div>
+{% endblock %}

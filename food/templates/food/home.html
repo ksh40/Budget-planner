@@ -22,6 +22,7 @@ https://ukonangapi.lol/static/plan/images/uknfood.jpg
 .chef-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chef-tag{background:#fff;color:#111;border-radius:999px;padding:4px 12px;font-size:.9rem;text-decoration:none}
 </style>
+<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">
 {% endblock %}
 {% block content %}
 
@@ -42,7 +43,8 @@ https://ukonangapi.lol/static/plan/images/uknfood.jpg
         <a href="?type=chef{% if show_all %}&all=1{% endif %}{% if amount %}&amount={{ amount|floatformat:'2u' }}{% endif %}" class="{% if tab == 'chef' %}active{% endif %}">Private chef</a>
     </nav>
     <a href="?all=1&amount={{ amount|floatformat:'2u' }}{% if tab == 'chef' %}&type=chef{% endif %}" class="show-all-btn">View All Everything Without Budgeting</a>
-
+    <p></p>
+    <a class="rc-btn" style="background: #ca4503;" href="{% url 'packages' %}">Wanna post yours? Explore our packages</a>
     {% if tab == 'chef' %}
         {% if chefs %}
             <ul class="chef-grid">
@@ -89,6 +91,7 @@ https://ukonangapi.lol/static/plan/images/uknfood.jpg
                     <div class="result-body  has-bm">
                         <div class="result-content">
                             <strong class="result-name">{{ r.name }}
+                                {% if r.batch %}<a class="rc-chef" href="{% url 'business' r.batch.user.username %}">Posted by {{ r.batch.user.username }}</a>{% endif %}
                             {% if r.place %}<span class="result-place">{{ r.place }}</span>{% endif %}  
                             {% if r.description %}<span class="result-description">{{ r.description }}</span>{% endif %}  
                             </strong class="result-price"> KSH {{ r.price|floatformat:2 }}
@@ -104,6 +107,7 @@ https://ukonangapi.lol/static/plan/images/uknfood.jpg
                                 style="background-color: rgb(151, 48, 86); color: rgb(0, 221, 255);"
                                 rel="noopener noreferrer">BUY NOW?</a>{% endif %}
                             </div>
+                            {% if r.unverified %}<span class="result-tag">Unverified</span>{% endif %}
                         </div>   
                         {% if r.type == 'item' %}
                             {% include 'wangapi/bookmark_button.html' with kind=r.kind pk=r.pk saved=r.saved count=r.saves share_mode='food' share_type='item' %}

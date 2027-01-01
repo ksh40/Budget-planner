@@ -10,6 +10,7 @@ from .sitemaps import StaticViewSitemap
 from wangapi.share_views import share_post_view
 from plan import views as plan_views
 from plan.views import manifest_view, service_worker_view
+from wangapi import stats
 
 urlpatterns = [
     #Evently
@@ -38,6 +39,7 @@ urlpatterns = [
     path('manifest.webmanifest', manifest_view),
     path('sw.js', service_worker_view),
     path('ads.txt', plan_views.ads_txt_view),
+    path("track/", stats.track, name="track"),
 
     path(
     "sitemap.xml",

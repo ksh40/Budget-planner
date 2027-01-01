@@ -1,0 +1,86 @@
+{% extends 'plan/base.html' %}
+{% block title %}Post with us | UkoNaNgapi?{% endblock %}
+
+{% block extra_head %}
+<style>
+.pk { width: 100%; max-width: 1000px; margin: 0 auto; padding: 1rem; }
+.pk h1 { color: #5b8a1f; }
+.pk-grid { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 1rem; overflow-x: auto; }
+.pk-col { background: #fff; color: #222; border-top: 5px solid #8a5d00; border-radius: 6px; padding: 1.25rem; line-height: 1.6; }
+.pk-col h2 { color: #8a5d00; font-size: 1.3rem; margin: 0; }
+.pk-col:nth-child(1) { background: #e9f6dc; border-top-color: #4f7d17; }
+.pk-col:nth-child(2) { background: #ffeedb; border-top-color: #ca4503; }
+.pk-col:nth-child(3) { background: #fde6e6; border-top-color: #af1717; }
+.pk-col:nth-child(1) h2 { color: #3f6612; }
+.pk-col:nth-child(2) h2 { color: #a33700; }
+.pk-col:nth-child(3) h2 { color: #af1717; }
+.pk-price { font-weight: 700; margin: .25rem 0 1rem; }
+.pk-col ul { padding-left: 1.1rem; margin-bottom: .75rem; }
+.pk h1 { text-align: center; display: block; }
+@media (max-width: 760px) { .pk-grid { grid-template-columns: 1fr; overflow-x: visible; } }
+.pk-btn { display: inline-block; margin: .25rem .25rem 0 0; padding: .55rem .9rem; border-radius: 999px; background: #1a1f36; color: #fff; text-decoration: none; font-weight: 700; font-size: .85rem; }
+.pk-col { display: flex; flex-direction: column; }
+.pk-actions { margin-top: auto; padding-top: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
+<div class="pk">
+    {% for message in messages %}<p role="status" style="background:#fff;color:#1a1f36;padding:1rem;border-radius:8px;">{{ message }}</p>{% endfor %}
+    <h1>Website integration and listing packages</h1>
+
+    <div class="pk-grid">
+        <section class="pk-col">
+            <h2>Basic listing</h2>
+            <p class="pk-price">Free</p>
+            <ul>
+                <li>Your products or services listed in our search directory under the sector relating to your business.</li>
+                <li>Direct links to your social media and website incase users would like to join your community.</li>
+                <li>Ticketing links for event organisers.</li>
+            </ul>
+            <p>To get listed, contact us on social media, or by email if it isn’t about thrifting.</p>
+            <div class="pk-actions" id="contact">
+                <strong>Contact us</strong><br>
+                <a class="pk-btn" href="https://www.instagram.com/ukonangapi/">Instagram</a>
+                <a class="pk-btn" href="https://www.tiktok.com/@ukonangapi">TikTok</a>
+                <a class="pk-btn" href="https://x.com/JeUkoNaNgapi">Twitter</a>
+                <a class="pk-btn" href="mailto:ads@ukonangapi.lol">Email</a>
+
+            </div>
+        </section>
+
+        <section class="pk-col">
+            <h2>Partner</h2>
+            <p class="pk-price">KSH 20 per self-post or KSH 20 per click || Website integration + KSH 80 for integration (capped at KSH 2000 a month)</p>
+            <ul>
+                <li><strong>Self-posting:</strong> upload, edit and delete your products yourself. Each post costs KSH 20 to appear, except on thrifting and recipes.</li>
+                <li><strong>Thrifting:</strong> your first 20 live posts are free. After that, each extra post costs KSH 20, or delete an old one to free up a space.</li>
+                <li><strong>Recipes:</strong> self-posting is always free. Charges apply only to website integration.</li>
+                <li>A profile page showing all your products and your social media.</li>
+                <li><strong>Website integration:</strong> products on your website appear in our search directory, and your edits there update here automatically.</li>
+                <li>Click charges are due every 30 days and never go above KSH 2000. If unpaid, listings are paused and you return to the free package.</li>
+            </ul>
+            <p>Anyone can post on thrifting and recipes.</p>
+            <div class="pk-actions">
+                <a class="pk-btn" href="{% url 'post_one' %}">Pay for self-posting</a>
+                <a class="pk-btn" href="{% url 'mass_post' %}">Mass post</a>
+                <a class="pk-btn" href="{% url 'book_integration' %}?plan=partner">Book website integration</a>
+            </div>
+        </section>
+
+        <section class="pk-col">
+            <h2>Featured</h2>
+            <p class="pk-price">KSH 2000 per month</p>
+            <ul>
+                <li>Website integration and self-posting.</li>
+                <li>An optional mode of your own on the homepage, alongside the general modes.</li>
+                <li>Website integration disconnects after 30 days unless you renew.</li>
+            </ul>
+            <div class="pk-actions">
+                <a class="pk-btn" href="{% url 'featured' %}">Pay for Featured</a>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}

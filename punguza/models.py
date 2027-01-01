@@ -1,7 +1,7 @@
 from django.db import models
 from django.core.exceptions import ValidationError
-
-class Punguza(models.Model):
+from plan.owned import BusinessOwned
+class Punguza(BusinessOwned): 
     name = models.CharField(max_length=100)
     price = models.DecimalField(max_digits=10, decimal_places=2)
     place = models.CharField(max_length=100, blank=True)
@@ -16,7 +16,7 @@ class Punguza(models.Model):
     def __str__(self):
         return f"{self.name} — KSH {self.price}"
 
-class Joint(models.Model):
+class Joint(BusinessOwned):
     class Tag(models.TextChoices):
         MUST_ORDER = 'must_order', 'Must order something'
         ENTRY_FEE = 'entry_fee', 'Entry fee'

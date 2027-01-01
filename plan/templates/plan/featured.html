@@ -1,0 +1,37 @@
+{% extends 'plan/base.html' %}
+{% block title %}Featured | UkoNaNgapi?{% endblock %}
+{% block content %}
+<a href="{% url 'packages' %}" class="back-btn">← Packages</a>
+
+<div class="container wn-auth">
+    <h1>Featured: KSH 2000 per month</h1>
+
+    <form method="post" class="wn-form">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+
+        <label for="username">Username</label>
+        <input type="text" id="username"
+               value="{{ request.user.username }}" readonly>
+
+        <h3>Featured subscription</h3>
+        <p><strong>KSH 2,000 per month</strong></p>
+
+        {% for field in form %}
+            {% if field.name == 'phone' %}
+                <p class="wn-hint">Send <strong>KSH 2,000</strong> to<strong> {{ number }} </strong> by M-Pesa.</p>
+            {% endif %}
+
+            <label for="{{ field.id_for_label }}">
+                {{ field.label }}
+            </label>
+            {{ field }}
+            {{ field.errors }}
+        {% endfor %}
+
+        <button type="submit" class="wn-submit">Submit</button>
+    </form>
+
+    <p>Questions? Contact UkoNaNgapi (social media or email in the footer section below)<br>
+</div>
+{% endblock %}

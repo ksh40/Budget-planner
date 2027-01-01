@@ -1,0 +1,11 @@
+<section class="an-card">
+    <h2>{{ title }}</h2>
+    {% for name, n, width in rows %}
+    <div class="an-row">
+        <div class="an-line"><span>{{ name }}</span><strong>{{ n }}</strong></div>
+        <svg width="100%" height="8" aria-hidden="true" style="display:block;">
+            <rect width="{{ width }}%" height="8" rx="4" fill="{{ color|default:'#639922' }}"/>
+        </svg>
+    </div>
+    {% empty %}<p class="an-empty">Nothing recorded yet.</p>{% endfor %}
+</section>

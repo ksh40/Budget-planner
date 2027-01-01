@@ -2,42 +2,115 @@
 {% block title %}Analytics | UkoNaNgapi?{% endblock %}
 {% block content %}
 <a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
+<style>
+    .an { width: 100%; max-width: 1100px; margin: 0 auto; text-align: left; }
+    .an-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+    .an-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+    .an-dates { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.95); }
+    .an-dates a { padding: .45rem 1rem; border-radius: 999px; color: #1a1f36; font-size: .85rem; font-weight: 700; text-decoration: none; }
+    .an-dates a:hover { background: #eaf3de; }
+    .an-dates a[aria-current="true"] { background: #639922; color: #fff; }
+    .an-pick { padding: .65rem 1.1rem; border-radius: 999px; background: #ca4503; color: #fff; font-weight: 700; font-size: .85rem; text-decoration: none; }
+    .an-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 14px; }
+    .an-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+    .an-card, .an-tile { background: rgba(255,255,255,.95); color: #1a1f36; border-radius: 12px; padding: 14px 18px; min-width: 0; }
+    .an-card h2 { font-size: 1.05rem; margin-bottom: .6rem; }
+    .an-tile span { display: block; font-size: .75rem; color: #6b7280; }
+    .an-tile strong { display: block; font-size: 1.7rem; }
+    .an-row { padding: 5px 0; }
+    .an-line { display: flex; justify-content: space-between; gap: 1rem; font-size: .85rem; margin-bottom: 3px; }
+    .an-line span { overflow-wrap: anywhere; }
+    .an-empty { font-size: .85rem; color: #6b7280; }
+    .an-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .an-stat { background: #f3f7ec; border: 1px solid #dde8cb; border-radius: 10px; padding: 12px 14px; text-align: center; }
+    .an-stat span { display: block; font-size: .75rem; color: #6b7280; }
+    .an-stat strong { display: block; font-size: 1.6rem; line-height: 1.4; }
+    @media (max-width: 760px) {
+        .an-tiles { grid-template-columns: 1fr 1fr; }
+        .an-grid { grid-template-columns: 1fr; }
+    }
+</style>
 
-<div class="container wn-analytics">
-    <h1>Analytics</h1>
-
-    <div class="wn-tiles">
-        <div class="wn-tile">
-            <span class="wn-tile-label">Accounts</span>
-            <span class="wn-tile-num">{{ accounts_total }}</span>
-            <span class="wn-tile-sub">{{ accounts_total }} Wangapi</span>
-        </div>
-        <div class="wn-tile">
-            <span class="wn-tile-label">New accounts</span>
-            <span class="wn-tile-num">{{ new_accounts }}</span>
-            <span class="wn-tile-sub">in the last 7 days</span>
-        </div>
-        <div class="wn-tile">
-            <span class="wn-tile-label">Events</span>
-            <span class="wn-tile-num">{{ events_total }}</span>
-            <span class="wn-tile-sub">{{ events_total }} Eventful</span>
-        </div>
-        <div class="wn-tile">
-            <span class="wn-tile-label">Saved posts</span>
-            <span class="wn-tile-num">{{ saves_total }}</span>
-            <span class="wn-tile-sub">across all modes</span>
+<div class="container an">
+    <div class="an-head">
+        <h1>Analytics</h1>
+        <div class="an-actions">
+            <nav class="an-dates" aria-label="Time period">
+                <a href="?days=7"{% if days == '7' %} aria-current="true"{% endif %}>7 days</a>
+                <a href="?days=30"{% if days == '30' %} aria-current="true"{% endif %}>30 days</a>
+                <a href="?days=all"{% if days == 'all' %} aria-current="true"{% endif %}>All time</a>
+            </nav>
+            <a class="an-pick" href="{% url 'pick_banner' %}">Pick banner posts</a>
+            <a class="an-pick" href="{% url 'payment_check' %}">Payment check</a>
         </div>
     </div>
 
-    <h2>Most saved posts</h2>
-    {% if top %}
-        <ol class="wn-top">
-            {% for t in top %}
-                <li><span>{{ t.name }}{% if t.place %} <small>{{ t.place }}</small>{% endif %}</span><span class="wn-top-n">{{ t.saves }}</span></li>
+    <div class="an-tiles">
+        <div class="an-tile"><span>Accounts</span><strong>{{ accounts_total }}</strong><span>{{ new_accounts }} joined in this period</span></div>
+        <div class="an-tile"><span>Live posts</span><strong>{{ posts_total }}</strong><span>{{ saves_total }} saves</span></div>
+        <div class="an-tile"><span>Business links clicked</span><strong>{{ clicks_out }}</strong><span>in this period</span></div>
+        <div class="an-tile"><span>Total earned</span><strong>KSH {{ money.total }}</strong><span>KSH {{ money.waiting }} waiting</span></div>
+    </div>
+    <div class="an-grid">
+        {% include 'wangapi/_bars.html' with title='Posts per section' rows=sections %}
+        {% include 'wangapi/_bars.html' with title='Most visited modes' rows=modes color='#ca4503' %}
+        {% include 'wangapi/_bars.html' with title='Top 10 saved posts' rows=saved_posts color='#d62828' %}
+        {% include 'wangapi/_bars.html' with title='Posts that sent most people out' rows=top_out color='#208a53' %}
+        {% include 'wangapi/_bars.html' with title='Budgets people enter' rows=budgets color='#8a610e' %}
+        {% include 'wangapi/_bars.html' with title='Searches with no results' rows=empties color='#b3261e' %}
+    </div>
+    <section class="an-card" style="margin-bottom:14px;overflow-x:auto;">
+        <h2>Clicks per business (imported products)</h2>
+        <table style="width:100%;border-collapse:collapse;font-size:.85rem;">
+            <tr style="border-bottom:1px solid #e5e7eb;">
+                <th style="text-align:left;">Business</th>
+                <th style="text-align:left;">This 30 days</th>
+                <th style="text-align:left;">Overall</th>
+            </tr>
+            {% for b in business_clicks %}
+            <tr style="border-bottom:1px solid #e5e7eb;">
+                <td>{{ b.name }}</td>
+                <td>{{ b.period }}{% if b.ends %} <small>(ends {{ b.ends|date:"j M" }})</small>{% endif %}</td>
+                <td><strong>{{ b.total }}</strong></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="an-empty">No clicks yet.</td></tr>
             {% endfor %}
-        </ol>
-    {% else %}
-        <p class="wn-empty">Nothing has been saved yet.</p>
-    {% endif %}
+        </table>
+    </section>
+    <section class="an-card" style="margin-bottom:14px;">
+        <h2>Posters</h2>
+        <div class="an-stats">
+            <div class="an-stat"><span>New accounts</span><strong>{{ new_accounts }}</strong><span>{% if days == 'all' %}all time{% else %}last {{ days }} days{% endif %}</span></div>
+            <div class="an-stat"><span>Registered to post</span><strong>{{ posters.registered }}</strong><span>{{ posters.verified }} verified</span></div>
+            <div class="an-stat"><span>Free</span><strong>{{ posters.free }}</strong><span>verified, not paying</span></div>
+            <div class="an-stat"><span>Partner</span><strong>{{ posters.partner }}</strong><span>has paid</span></div>
+            <div class="an-stat"><span>Featured</span><strong>{{ posters.featured }}</strong><span>active now</span></div>
+        </div>
+        <h2>Waiting to be verified: {{ posters.waiting|length }}</h2>
+        {% for chef in posters.waiting %}
+        <div class="an-row" style="border-top:1px solid #e5e7eb;">
+            <div class="an-line">
+                <span><strong>{{ chef.name }}</strong> ({{ chef.user.username }})</span>
+                <a href="{% url 'admin:recipes_chefprofile_change' chef.pk %}">Review</a>
+            </div>
+            <div class="an-line" style="justify-content:flex-start;flex-wrap:wrap;">
+                {% for label, url in chef.social_links %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer nofollow">{{ label }}</a>{% empty %}<span class="an-empty">No social links given.</span>{% endfor %}
+            </div>
+        </div>
+        {% empty %}<p class="an-empty">Nobody is waiting.</p>{% endfor %}
+    </section>
+
+    <section class="an-card">
+        <h2>Payment accumulation (confirmed only)</h2>
+        <div class="an-tiles">
+            <div><span>All time</span><br><strong>KSH {{ money.total }}</strong></div>
+            <div><span>Featured</span><br><strong>KSH {{ money.featured }}</strong></div>
+            <div><span>Posts</span><br><strong>KSH {{ money.posts }}</strong></div>
+            <div><span>Waiting, not counted</span><br><strong>KSH {{ money.waiting }}</strong></div>
+            <div><span>Partner deposits</span><br><strong>KSH {{ money.deposits }}</strong></div>
+        </div>
+        {% include 'wangapi/_bars.html' with title='Running total by month (KSH)' rows=money.months %}
+    </section>
 </div>
 {% endblock %}

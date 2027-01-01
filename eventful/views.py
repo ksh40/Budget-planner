@@ -17,7 +17,7 @@ def eventful_home_view(request):
         show_all = True
 
     today = timezone.localdate()
-    events = Eventful.objects.all()
+    events = Eventful.objects.exclude(batch__rejected=True)
     events = events.filter(
             Q(one_time=False) | Q(event_date__isnull=True) | Q(event_date__gte=today)
         )

@@ -1,0 +1,26 @@
+{% extends 'plan/base.html' %}
+{% block title %}Click bill | UkoNaNgapi?{% endblock %}
+{% block content %}
+<a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
+<div class="container wn-auth">
+    <h1>Click bill</h1>
+    {% for message in messages %}<p class="wn-lead">{{ message }}</p>{% endfor %}
+    {% if not bill %}
+        <p class="wn-lead">You have nothing to pay.</p>
+    {% elif not form %}
+        <p class="wn-lead">We're checking your payment of KSH {{ bill.amount }}.</p>
+    {% else %}
+        <form method="post" class="wn-form">
+            {% csrf_token %}
+            <p>{{ bill.start|date:"j M" }} to {{ bill.end|date:"j M" }}: <strong>{{ bill.clicks }} clicks</strong></p>
+            {% if bill.credit %}<p>Deposit used: KSH {{ bill.credit }}</p>{% endif %}
+            <p>Send <strong>KSH {{ bill.amount }}</strong> to <strong>{{ number }}</strong></p>
+            {{ form.phone.label_tag }} {{ form.phone }}
+            {% for e in form.phone.errors %}<p class="wn-error">{{ e }}</p>{% endfor %}
+            {{ form.code.label_tag }} {{ form.code }}
+            {% for e in form.code.errors %}<p class="wn-error">{{ e }}</p>{% endfor %}
+            <button type="submit" class="wn-submit">Submit payment</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

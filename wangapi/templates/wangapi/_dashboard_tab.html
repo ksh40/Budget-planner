@@ -1,0 +1,43 @@
+<style>
+    #panel-dash { display: flex; flex-direction: column; gap: 1.25rem; padding-top: 1.25rem; }
+    #panel-dash[hidden] { display: none; }
+    #panel-dash .wn-tiles { gap: 1.25rem; }
+    #panel-dash .wn-tile { padding: 1.1rem 1.25rem; gap: .35rem; }
+    #panel-dash h2 { margin: .5rem 0 0; color: #fff; }
+</style>
+
+<div id="panel-dash" role="tabpanel" aria-labelledby="tab-dash" hidden>
+    {% if dash.bill %}
+        <p class="wn-empty">Bill due: KSH {{ dash.bill.amount }} <a class="rc-btn" href="{% url 'bill_pay' %}">Pay bill</a></p>
+    {% endif %}
+
+    <div class="wn-tiles">
+        <div class="wn-tile"><span class="wn-tile-label">Clicks, overall</span><span class="wn-tile-num">{{ dash.overall }}</span><span class="wn-tile-sub">all your posts</span></div>
+        {% if dash.show_bill %}
+        <div class="wn-tile"><span class="wn-tile-label">Current bill</span><span class="wn-tile-num">KSH {{ dash.current }}</span><span class="wn-tile-sub">{% if dash.bill %}{{ dash.bill.clicks }} clicks, due now{% else %}{{ dash.period }} clicks so far, ends {{ dash.ends|date:"j M" }}{% endif %}</span></div>
+        {% endif %}
+        <div class="wn-tile"><span class="wn-tile-label">Live products</span><span class="wn-tile-num">{{ dash.live }}</span></div>
+        <div class="wn-tile"><span class="wn-tile-label">Views, overall</span><span class="wn-tile-num">{{ dash.views }}</span></div>
+        <div class="wn-tile"><span class="wn-tile-label">Bookmarks, overall</span><span class="wn-tile-num">{{ dash.saved_total }}</span></div>
+    </div>
+
+    <h2>Top 5 bookmarked</h2>
+    <ol class="wn-top">
+        {% for name, n in dash.top_saved %}
+            <li><span>{{ name }}</span><span class="wn-top-n">{{ n }}</span></li>
+        {% empty %}
+            <li>No bookmarks on your posts yet.</li>
+        {% endfor %}
+    </ol>
+
+    {% for s in dash.sections %}
+        <h2>{{ s.label }} <small>({{ s.posts }} post{{ s.posts|pluralize }})</small></h2>
+        <div class="wn-tiles">
+            <div class="wn-tile"><span class="wn-tile-label">Views</span><span class="wn-tile-num">{{ s.view }}</span></div>
+            <div class="wn-tile"><span class="wn-tile-label">Clicks</span><span class="wn-tile-num">{{ s.click }}</span></div>
+            <div class="wn-tile"><span class="wn-tile-label">Bookmarks</span><span class="wn-tile-num">{{ s.saves }}</span></div>
+        </div>
+    {% empty %}
+        <p class="wn-empty">Post something to see your numbers.</p>
+    {% endfor %}
+</div>

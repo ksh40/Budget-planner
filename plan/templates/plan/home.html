@@ -8,64 +8,87 @@
 {% block twitter_image %}https://ukonangapi.lol/static/plan/images/ukopreview.jpg{% endblock %}
 {% block og_url %}https://www.ukonangapi.lol/{% endblock %} 
 {% block content %}
+<div class="home-stack">
+    {% if banner %}
+    <div class="bn" id="bn">
+        {% for c in banner %}
+        <a class="bn-card" href="{{ c.url }}"{% if c.image %} style="background-image:url('{{ c.image }}')"{% endif %}>
+            <span><strong>{{ c.name }}</strong><br>{{ c.price }} · {{ c.place }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class = "container plan">
+        <h1>UkoNaNgapi?</h1>
+        <div class="subtitle">
+            <p>Put Your Money Where Your Mouth Is.</p> 
+            <p>Discover what your budget unlocks in Kenya. </p>
+            <p >Je, Uko Na Ngapi?</p>
+        </div>
+        <div class="cash-row">
+            <div class="cashin">
+                <span class="currency">KSH</span>
+                <input type="number" id="amount" step="1.00" min="0" placeholder="Uko na?"
+                    value="{% if amount %}{{ amount|floatformat:2 }}{% endif %}">
+            </div>
+            <a class="wanna-btn" href="{% url 'packages' %}">Wanna post? Add yours</a>
+        </div>
 
-<div class = "container plan">
-    <h1>UkoNaNgapi?</h1>
-    <p class="subtitle">Put Your Money Where Your Mouth Is. Discover what your budget unlocks in Nairobi.</p>
+        <p class="mode-prompt">Which mood are you in for?</p>
+        <div class="buttons">
+            <button class="mode food" type="button" data-url="{% url 'food_home' %}">
+                <span class="content">Food & Drinks</span>
+            </button>
+
+            <button class="mode activities" type="button" data-url="{% url 'activities_home' %}">
+                <span class="content">Activities</span>
+            </button>
+
+            <button class="mode events" type="button" data-url="{% url 'eventful_home' %}">
+                <span class="content">Events</span>
+            </button>
+            
+            <button class="mode punguza" type="button" data-url="{% url 'punguza_home' %}">
+                <span class="content">"Nitapunguza" LOL</span>
+            </button> 
+            
+            <button class="mode recipes" type="button" data-url="{% url 'recipes:list' %}">
+                <span class="content">Recipes</span>
+            </button>
+
+            <button class="mode thrift" type="button" data-url="{% url 'thrift:list' %}">
+                <span class="content">Thrifting & Others</span>
+            </button>
+
+            <button class="mode students" type="button" data-url="{% url 'students_home' %}">
+                <span class="content">Student offers</span>
+            </button>
+            
+            {% for m in modes %}
+            <button class="mode featured" type="button" data-url="{% url 'mode_page' m.user.username %}"
+                    style="background:#8a5d00;color:#fff;">
+                <span class="content">{{ m.label }}</span>
+            </button>
+            {% endfor %}
+            <!-- <button class="mode december" type="button" data-url="{% url 'december_home' %}">
+                <span class="content">December To Remember</span>
+            </button> -->
+
+            <!-- <button class="mode transport" type="button" disabled>
+                <span class="content">Transport</span>
+                <span class = "soon">Coming soon</span>
+            </button>  -->
+
+            <!-- <button class="mode purpink" type="button" data-url="{% url 'gifts:list' %}">
+                <span class="content">Gifts & Flowers</span>
+            </button>  -->
+
+        </div>
+    </div>
     
-    <div class="cashin">
-        <span class="currency">KSH</span>
-        <input type="number" id="amount" step="1.00" min="0" placeholder="Uko na?" 
-            value="{% if amount %}{{ amount|floatformat:2 }}{% endif %}"  >
-    </div>
-
-     <p class="mode-prompt">Which mood are you in for?</p>
-    <div class="buttons">
-        <button class="mode food" type="button" data-url="{% url 'food_home' %}">
-            <span class="content">Food & Drinks</span>
-        </button>
-
-        <!-- <button class="mode purpink" type="button" data-url="{% url 'gifts:list' %}">
-            <span class="content">Gifts & Flowers</span>
-        </button>  -->
-
-        <button class="mode activities" type="button" data-url="{% url 'activities_home' %}">
-            <span class="content">Activities</span>
-        </button>
-
-        <button class="mode events" type="button" data-url="{% url 'eventful_home' %}">
-            <span class="content">Events</span>
-        </button>
-        
-        <button class="mode punguza" type="button" data-url="{% url 'punguza_home' %}">
-            <span class="content">"Nitapunguza" LOL</span>
-        </button> 
-        
-        <button class="mode students" type="button" data-url="{% url 'students_home' %}">
-            <span class="content">Student offers</span>
-        </button> 
-
-        <button class="mode recipes" type="button" data-url="{% url 'recipes:list' %}">
-            <span class="content">Recipes</span>
-        </button>
-
-        <button class="mode thrift" type="button" data-url="{% url 'thrift:list' %}">
-            <span class="content">Thrifting & Others</span>
-        </button>
-        
-        <button class="mode december" type="button" data-url="{% url 'december_home' %}">
-            <span class="content">December To Remember</span>
-        </button>
-
-        <!-- <button class="mode transport" type="button" disabled>
-            <span class="content">Transport</span>
-            <span class = "soon">Coming soon</span>
-        </button>  -->
-        
-        
-        
-    </div>
 </div>
+
+
 {% endblock %}
 {% block scripts %}
 <script>
@@ -75,5 +98,32 @@ document.querySelectorAll('.mode:not([disabled])').forEach(function(btn) {
         window.location.href = btn.dataset.url + '?amount=' + encodeURIComponent(amount);
     });
 });
+var bn = document.getElementById('bn');
+if (bn && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var originals = Array.from(bn.children);
+    function addCopies() {
+        originals.forEach(function (card) {
+            var copy = card.cloneNode(true);
+            copy.setAttribute('aria-hidden', 'true');
+            copy.tabIndex = -1;
+            bn.appendChild(copy);
+        });
+    }
+    function setWidth() {
+        return bn.children[originals.length].offsetLeft - originals[0].offsetLeft;
+    }
+    addCopies();
+    while (bn.scrollWidth < setWidth() + bn.clientWidth + 24) addCopies();
+
+    var pausedUntil = 0;
+    ['pointerdown', 'pointermove', 'touchmove', 'wheel'].forEach(function (name) {
+        bn.addEventListener(name, function () { pausedUntil = Date.now() + 3000; }, {passive: true});
+    });
+    setInterval(function () {
+        if (Date.now() < pausedUntil) return;
+        if (bn.scrollLeft >= setWidth()) bn.scrollLeft -= setWidth();
+        bn.scrollLeft += 1;
+    }, 30);
+}
 </script>
 {% endblock %}

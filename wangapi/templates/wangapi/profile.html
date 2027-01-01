@@ -47,7 +47,6 @@
             {% endif %}
         </div>
     </div>
-
     {% if chef_links %}
         <div class="rc-socials">
             {% for label, url in chef_links %}<a class="rc-social" href="{{ url }}" target="_blank" rel="noopener noreferrer nofollow">{{ label }}</a>{% endfor %}
@@ -70,6 +69,14 @@
                     <button type="button" class="rc-tab" role="tab" id="tab-saved" aria-controls="panel-saved"
                             aria-selected="{% if default_tab == 'saved' %}true{% else %}false{% endif %}"
                             tabindex="{% if default_tab == 'saved' %}0{% else %}-1{% endif %}">Bookmarks</button>
+                {% endif %}
+                {% if posts_count %}
+                    <button type="button" class="rc-tab" role="tab" id="tab-posts" aria-controls="panel-posts"
+                            aria-selected="false" tabindex="-1">Posts</button>
+                {% endif %}
+                {% if is_owner %}
+                    <button type="button" class="rc-tab" role="tab" id="tab-dash" aria-controls="panel-dash"
+                            aria-selected="false" tabindex="-1">Dashboard</button>
                 {% endif %}
             </div>
             {% if is_owner %}
@@ -104,7 +111,7 @@
                 <p class="wn-empty">No recipes yet.</p>
             {% endif %}
         </div>
-        
+
         {% if is_owner or my_thrift %}
             <div id="panel-thrift" role="tabpanel" aria-labelledby="tab-thrift" hidden>
                 {% if is_owner %}
@@ -195,8 +202,21 @@
                 <p class="wn-empty" id="wn-empty"{% if items or saved_recipes or saved_gifts %} hidden{% endif %}>Nothing saved yet. Tap Hmmmmmm🤔 on any post to save it.</p>
             </div>
         {% endif %}
+
+        {% if posts_count %}{% include 'wangapi/_posts_tab.html' %}{% endif %}
+        {% if is_owner %}{% include 'wangapi/_dashboard_tab.html' %}{% endif %}
     </div>
 </div>
+{% if messages %}
+<div class="plan-messages">
+    {% for message in messages %}
+    <div class="message {{ message.tags }}" role="alert"
+         style="background:#fff;color:#b3691a;padding:12px 16px;border-radius:10px;">
+        <span class="message-text">{{ message }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'recipes/recipes.js' %}" defer></script>

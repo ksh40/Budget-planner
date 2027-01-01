@@ -1,0 +1,25 @@
+{% extends 'plan/base.html' %}
+{% block title %}Book integration | UkoNaNgapi?{% endblock %}
+{% block content %}
+<a href="{% url 'packages' %}" class="back-btn">← Packages</a>
+
+<div class="container wn-auth">
+    <h1>Website integration</h1>
+    <p class="wn-lead">Tell us about your website and we’ll contact you.</p>
+    <form method="post" class="wn-form">
+        {% csrf_token %}
+        <label for="username">Username</label>
+        <input type="text" id="username" value="{{ request.user.username }}" readonly>
+        {{ form.non_field_errors }}
+        {% for field in form %}
+            {{ field.label_tag }}
+            {{ field }}
+            {% for error in field.errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+        {% endfor %}
+        <details class="wn-hint"><summary>(?) How to get a feed link</summary>
+            Shopify: your shop address + /products.json. WooCommerce: a product feed plugin. Custom site: ask your developer.
+        </details>
+        <button type="submit" class="wn-submit">Book integration</button>
+    </form>
+</div>
+{% endblock %}

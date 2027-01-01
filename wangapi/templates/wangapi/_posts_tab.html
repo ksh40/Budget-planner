@@ -1,0 +1,36 @@
+<div id="panel-posts" role="tabpanel" aria-labelledby="tab-posts" hidden>
+    {% for label, items in groups %}
+        <h2>{{ label }}</h2>
+        <ul class="results">
+            {% for item in items %}
+            <li class="result-item">
+                {% if item.image %}<div class="result-img-wrap"><img src="{{ item.image.url }}" alt="" class="result-img"></div>{% endif %}
+                <div class="result-info">
+                    <strong class="result-name">{{ item.name }}</strong>
+                    <span class="result-price">{% if item.price_display %}{{ item.price_display }}{% else %}KSH {{ item.price }}{% endif %}</span>
+                    {% if item.unverified %}<span class="result-tag">Unverified</span>{% endif %}
+                    <div class="social-links">
+                        {% if item.instagram %}<a href="{{ item.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
+                        {% if item.tiktok %}<a href="{{ item.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
+                        {% if item.twitter %}<a href="{{ item.twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>{% endif %}
+                        {% if item.website %}<a href="{{ item.website }}" target="_blank" rel="noopener noreferrer">Web</a>{% endif %}
+                        {% if item.tickets %}<a href="{{ item.tickets }}" target="_blank" rel="noopener noreferrer">Tickets</a>{% endif %}
+                    </div>
+                    {% if is_owner %}
+                        <a class="wn-btn" style="background:#1a1f36;" href="{% url 'edit_post' item.section_key item.pk %}">Edit</a>
+                        <details>
+                            <summary>Delete</summary>
+                            <form method="post" action="{% url 'delete_post' item.section_key item.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="wn-btn" style="background:#b3261e;">Yes, delete</button>
+                            </form>
+                        </details>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    {% empty %}
+        <p class="wn-empty">No posts yet.</p>
+    {% endfor %}
+</div>

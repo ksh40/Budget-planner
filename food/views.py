@@ -10,7 +10,7 @@ def food_home_view(request):
     tab = 'chef' if request.GET.get('type') == 'chef' else 'eat'
 
     if tab == 'chef':
-        chefs = PrivateChef.objects.all()
+        chefs = PrivateChef.objects.exclude(batch__rejected=True)
         if show_all:
             pass
         elif amount > 0:
@@ -25,9 +25,9 @@ def food_home_view(request):
         })
 
     if show_all:
-        items, bundles = Item.objects.all(), Bundle.objects.all()
+        items, bundles = Item.objects.exclude(batch__rejected=True), Bundle.objects.all()
     elif amount > 0:
-        items = Item.objects.filter(price__lte=amount)
+        items = Item.objects.filter(price__lte=amount).exclude(batch__rejected=True)
         bundles = Bundle.objects.filter(price__lte=amount)
     else:
         items, bundles = Item.objects.none(), Bundle.objects.none()

@@ -22,7 +22,7 @@ def _month_end(first):
 
 
 def when_choices(today=None):
-    """Dropdown options for the optional date filter."""
+
     today = today or timezone.localdate()
     choices = [
         ('', 'Any time'),
@@ -39,7 +39,7 @@ def when_choices(today=None):
 
 
 def resolve_when(key, raw_date, today):
-    """Turn the chosen option into (key, start, end). ('', None, None) means no date filter."""
+
     raw_date = (raw_date or '').strip()
     if raw_date:
         try:
@@ -69,5 +69,4 @@ def resolve_when(key, raw_date, today):
 
 
 def get_when(request):
-    """Read the optional date filter from the URL."""
     return resolve_when(request.GET.get('when', ''), request.GET.get('date', ''), timezone.localdate())

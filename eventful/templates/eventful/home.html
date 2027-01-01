@@ -1,10 +1,12 @@
 {% extends 'plan/base.html' %}
+{% load static %}
 {% block title %}Events | UkoNaNgapi?{% endblock %}
 {% block og_title %}Events | UkoNaNgapi?{% endblock %}
 {% block og_description %}Discover events within your budget around Nairobi.{% endblock %}
 {% block og_image %}https://ukonangapi.lol/static/plan/images/uknevent.jpg{% endblock %}
 {% block twitter_image %}https://ukonangapi.lol/static/plan/images/uknevent.jpg{% endblock %}
 {% block og_url %}https://ukonangapi.lol/eventful/{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'recipes/recipes.css' %}">{% endblock %}
 {% block content %}
 
 <a href="{% url 'homeplan' %}" class="back-btn">← Back To Home</a>
@@ -34,8 +36,9 @@
             text-decoration: none; padding: 0.7rem 0.7rem; ">Clear</a>{% endif %}
         </div>
     </form>
-    
-        <a href="?all=1&amount={{ amount|floatformat:'2u' }}" class="show-all-btn">View All Events WITHOUT BUDGETING + WITH NO DATE SET</a>
+    <a href="?all=1&amount={{ amount|floatformat:'2u' }}" class="show-all-btn">View All Events WITHOUT BUDGETING + WITH NO DATE SET</a>
+    <p></p>
+    <a class="rc-btn" style="background: #ca4503;" href="{% url 'packages' %}">Wanna post yours? Explore our packages</a>
     {% if when_label %}<p class="results-note"style="color: black; background-color: rgb(166, 80, 153);
             font-weight: 400;font-size: 1.4rem;">Form za: {{ when_label }}</p>{% endif %}
     {% if results %}
@@ -50,6 +53,7 @@
                     <div class="result-body  has-bm">
                         <div class="result-content">
                             <strong class="result-name">{{ r.name }}
+                            {% if r.batch %}<a class="rc-chef" href="{% url 'business' r.batch.user.username %}">Posted by {{ r.batch.user.username }}</a>{% endif %}
                             {% if r.place %}<span class="result-place">{{ r.place }}</span>{% endif %}    
                             {% if r.description %}<span class="result-description">{{ r.description }}</span>{% endif %}
                             </strong class="result-price"> KSH {{ r.price|floatformat:2 }}
@@ -70,6 +74,7 @@
                                 {% if r.tickets %}<a href="{{ r.tickets }}" target="_blank"
                                 rel="noopener noreferrer">GET YOUR TICKETS NOW!!</a>{% endif %}
                             </div>
+                            {% if r.unverified %}<span class="result-tag">Unverified</span>{% endif %}
                         </div>
                         {% include 'wangapi/bookmark_button.html' with kind=r.kind pk=r.pk saved=r.saved count=r.saves share_mode='events' share_type='event' %}
                     </div>

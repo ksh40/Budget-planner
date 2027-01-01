@@ -1,0 +1,58 @@
+<div class="signup-popup-overlay" id="edit-popup" hidden>
+    <div class="signup-popup" role="dialog" aria-modal="true" aria-label="Edit post"
+         style="max-height:90vh;overflow-y:auto;color:#284c22;text-align:left;padding:45px 12px 12px;">
+        <button type="button" class="signup-popup-close" aria-label="Close">×</button>
+        <div id="edit-popup-body"></div>
+    </div>
+</div>
+<script>
+(function () {
+    var popup = document.getElementById('edit-popup');
+    var body = document.getElementById('edit-popup-body');
+
+    function close() { popup.hidden = true; body.textContent = ''; }
+
+    function show(html, url) {
+        var page = new DOMParser().parseFromString(html, 'text/html');
+        var form = page.querySelector('.container form');
+        if (!form) { window.location.href = url; return; }
+        form.setAttribute('action', url);
+        body.textContent = '';
+        body.appendChild(form);
+        popup.hidden = false;
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var button = form.querySelector('[type="submit"]');
+            button.disabled = true;
+            fetch(url, { method: 'POST', body: new FormData(form),
+                         credentials: 'same-origin', redirect: 'manual' })
+                .then(function (r) {
+                    if (r.type === 'opaqueredirect') { window.location.reload(); return; }
+                    if (!r.ok) throw new Error();
+                    return r.text().then(function (t) { show(t, url); }); 
+                })
+                .catch(function () {
+                    button.disabled = false;
+                    alert('Could not save. Please try again.');
+                });
+        });
+    }
+
+    document.addEventListener('click', function (e) {
+        var link = e.target.closest('.js-edit');
+        if (link) {
+            e.preventDefault();
+            fetch(link.href, { credentials: 'same-origin' })
+                .then(function (r) { if (!r.ok) throw new Error(); return r.text(); })
+                .then(function (t) { show(t, link.href); })
+                .catch(function () { window.location.href = link.href; });
+        } else if (e.target === popup || e.target.closest('.signup-popup-close')) {
+            close();
+        }
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !popup.hidden) close();
+    });
+})();
+</script>

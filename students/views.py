@@ -5,7 +5,9 @@ from wangapi.utils import attach_bookmarks
 
 def students_home_view(request):
     amount, show_all = get_budget(request)
-    students = Students.objects.all() if show_all else Students.objects.filter(price__lte=amount)
+    students = Students.objects.exclude(batch__rejected=True)
+    if not show_all:
+        students = students.filter(price__lte=amount)
 
     results = [{'pk': s.pk,
                 'kind': s._meta.label_lower,

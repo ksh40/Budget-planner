@@ -1,0 +1,56 @@
+{% extends 'plan/base.html' %}
+{% load static %}
+{% block title %}{{ owner.username }} | UkoNaNgapi?{% endblock %}
+{% block body_class %}business-page{% endblock %}
+{% block extra_head %}
+<style>body.business-page { background-image: url("{% static 'plan/images/tow.jpg' %}"); }</style>
+{% endblock %}
+{% block content %}
+<a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
+<div class="container">
+    <h1>{{ owner.username }}</h1>
+    {% for message in messages %}<p class="wn-lead">{{ message }}</p>{% endfor %}
+    {% for label, items in groups %}{% if items %}
+        <h2>{{ label }}</h2>
+        <ul class="results">
+            {% for item in items %}
+            <li class="result-item">
+                {% if item.image %}<div class="result-img-wrap"><img src="{{ item.image.url }}" alt="" class="result-img"></div>{% endif %}
+                <div class="result-info">
+                    <strong class="result-name">{{ item.name }}</strong>
+                    <span class="result-price">{% if item.price_display %}{{ item.price_display }}{% else %}KSH {{ item.price }}{% endif %}</span>
+                    {% if item.unverified %}<span class="result-tag">Unverified</span>{% endif %}
+                    <div class="social-links">
+                        {% if item.instagram %}<a href="{{ item.instagram }}" target="_blank" rel="noopener noreferrer">Instagram</a>{% endif %}
+                        {% if item.tiktok %}<a href="{{ item.tiktok }}" target="_blank" rel="noopener noreferrer">TikTok</a>{% endif %}
+                        {% if item.twitter %}<a href="{{ item.twitter }}" target="_blank" rel="noopener noreferrer">Twitter</a>{% endif %}
+                        {% if item.website %}<a href="{{ item.website }}" target="_blank" rel="noopener noreferrer">Web</a>{% endif %}
+                        {% if item.tickets %}<a href="{{ item.tickets }}" target="_blank" rel="noopener noreferrer">Tickets</a>{% endif %}
+                        {% if item.link %}<a href="{{ item.link }}" target="_blank" rel="noopener noreferrer">{{ item.link_label }}</a>{% endif %}
+                    </div>
+                    {% if user == owner %}
+                        {% if item.section_key %}
+                            <a class="wn-btn" style="background:#1a1f36;" href="{% url 'edit_post' item.section_key item.pk %}">Edit</a>
+                            <details>
+                                <summary>Delete</summary>
+                                <form method="post" action="{% url 'delete_post' item.section_key item.pk %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="wn-btn" style="background:#b3261e;">Yes, delete</button>
+                                </form>
+                            </details>
+                        {% else %}
+                            <a class="wn-btn" style="background:#1a1f36;" href="{% url 'thrift:edit' item.pk %}">Edit</a>
+                            <a class="wn-btn" style="background:#b3261e;" href="{% url 'thrift:delete' item.pk %}">Delete</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+    {% endif %}{% endfor %}
+    {% if not groups.0.1 and not groups.1.1 and not groups.2.1 and not groups.3.1 and not groups.4.1 and not groups.5.1 and not groups.6.1 and not groups.7.1 %}
+        <p class="wn-lead">No business posts yet.</p>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

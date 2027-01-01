@@ -1,0 +1,13 @@
+{% extends 'plan/base.html' %}
+{% block content %}
+<a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
+<div class="container wn-auth">
+    <h1>Your homepage button</h1>
+    {% for message in messages %}<p class="wn-lead">{{ message }}</p>{% endfor %}
+    <form method="post" class="wn-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="wn-submit">Save</button>
+    </form>
+</div>
+{% endblock %}

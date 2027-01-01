@@ -1,0 +1,44 @@
+{% extends 'plan/base.html' %}
+{% block title %}Feed preview | UkoNaNgapi?{% endblock %}
+{% block content %}
+<a href="{% url 'homeplan' %}" class="back-btn">← Home</a>
+<div class="container wn-auth">
+    <h1>Feed preview</h1>
+    <p class="wn-lead">{{ feed.user.username }}: {{ feed.get_section_display }}</p>
+    {% for message in messages %}<p class="wn-lead">{{ message }}</p>{% endfor %}
+
+    <form method="post" class="wn-form">
+        {% csrf_token %}
+        <label for="new_section">Section</label>
+        <select name="new_section" id="new_section">
+            {% for key, label in sections %}
+            <option value="{{ key }}"{% if key == feed.section %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="wn-submit">Change section</button>
+    </form>
+    
+    <form method="post" class="wn-form">
+        {% csrf_token %}
+        {% for error in errors %}<p class="wn-error">{{ error }}</p>{% endfor %}
+        {% for f in fields %}
+            <label for="{{ f.name }}">{{ f.label }} (for all ticked)</label>
+            {% if f.choices %}
+            <select name="{{ f.name }}" id="{{ f.name }}">
+                {% for key, label in f.choices %}<option value="{{ key }}"{% if key == f.value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            {% else %}
+            <input type="{{ f.type }}" name="{{ f.name }}" id="{{ f.name }}" value="{{ f.value }}"{% if f.required %} required{% endif %}>
+            {% endif %}
+        {% endfor %}
+        {% for p in products %}
+        <label class="wn-check">
+            <input type="checkbox" name="ids" value="{{ p.id }}"{% if p.done or not p.available %} disabled{% endif %}>
+            <span>{{ p.name }}: KSH {{ p.price|floatformat:0 }}
+                {% if p.done %}(published){% elif not p.available %}(sold out){% endif %}</span>
+        </label>
+        {% endfor %}
+        {% if products %}<button type="submit" class="wn-submit">Publish ticked</button>{% endif %}
+    </form>
+</div>
+{% endblock %}
